@@ -357,6 +357,7 @@ def test_geometry_clamping_and_logging():
     from wallpaper_host import WallpaperHost
 
     assert WallpaperHost.get_window_rect(0) is None, "get_window_rect(0) should return None"
+    assert WallpaperHost.focus_window(0, native_form=None) is False, "focus_window(0) should return False"
 
     vx, vy, vw, vh = WallpaperHost.get_virtual_screen_bounds()
     clamped_low = WallpaperHost.clamp_rect_to_virtual_screen((-99999, -99999, 640, 400))
@@ -364,6 +365,10 @@ def test_geometry_clamping_and_logging():
     clamped_high = WallpaperHost.clamp_rect_to_virtual_screen((99999, 99999, 640, 400))
     assert clamped_high[0] + clamped_high[2] <= vx + vw, f"High X not clamped: {clamped_high}"
     assert clamped_high[1] + clamped_high[3] <= vy + vh, f"High Y not clamped: {clamped_high}"
+    work_clamped = WallpaperHost.clamp_rect_to_work_area((0, 0, vw + 500, vh + 500))
+    assert work_clamped[2] <= vw and work_clamped[3] <= vh and work_clamped[2] >= 280 and work_clamped[3] >= 140, (
+        f"Work-area clamp returned invalid bounds: {work_clamped}"
+    )
 
     with tempfile.TemporaryDirectory() as tmpdir:
         cfg_path = Path(tmpdir) / "config.json"
@@ -968,6 +973,31 @@ def test_runtime_performance_and_ipc_optimizations():
         assert len(media_evals2) == 1
         second_payload = json.loads(media_evals2[0].split("onDesktopMediaUpdate(", 1)[1][:-1])
         assert "artworkDataUrl" not in second_payload, "Unchanged artworkDataUrl should be omitted on position ticks"
+
+        # open_settings_in_app_mode switches overlay -> app, focuses window & serializes openSettingsDrawer
+        eval_calls.clear()
+        focus_calls = []
+        click_through_calls = []
+        orig_focus = ctrl.wallpaper_host.focus_window
+        orig_ct = ctrl.wallpaper_host.set_click_through
+        orig_hwnd = ctrl.get_hwnd
+        try:
+            ctrl.mode = "overlay"
+            ctrl.overlay_click_through = True
+            ctrl.get_hwnd = lambda: 424242
+            ctrl.wallpaper_host.focus_window = lambda h, native_form=None: (focus_calls.append(h), True)[1]
+            ctrl.wallpaper_host.set_click_through = lambda h, en, native_form=None: (click_through_calls.append((h, bool(en))), True)[1]
+            ctrl.open_settings_in_app_mode()
+            time.sleep(0.15)
+            assert ctrl.mode == "app", f"Expected mode='app', got {ctrl.mode!r}"
+            assert len(focus_calls) >= 1, "open_settings_in_app_mode must focus the App Window"
+            assert any(en is False for _, en in click_through_calls), "Switching overlay -> app must clear click-through"
+            assert any("openSettingsDrawer" in c for c in eval_calls), f"Expected openSettingsDrawer JS eval, got {eval_calls!r}"
+            assert ctrl._js_executor is None or ctrl._js_executor._max_workers == 1, "JS executor must be FIFO serialized (max_workers=1)"
+        finally:
+            ctrl.wallpaper_host.focus_window = orig_focus
+            ctrl.wallpaper_host.set_click_through = orig_ct
+            ctrl.get_hwnd = orig_hwnd
 
         # hide_to_tray() -> pauses yield + smtc poll >= 1.5s + skips JS eval
         eval_calls.clear()

@@ -3,10 +3,11 @@
   position: absolute;
   bottom: 24px;
   right: 24px;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.9);
+  z-index: 28;
+  pointer-events: auto;
+  background: rgba(16, 13, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.94);
   width: 40px;
   height: 40px;
   border-radius: 11px;
@@ -16,7 +17,7 @@
   cursor: pointer;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: background 0.18s ease, transform 0.15s ease, border-color 0.18s ease, color 0.18s ease;
 }
 

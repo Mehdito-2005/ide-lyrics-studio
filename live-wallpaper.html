@@ -1295,12 +1295,22 @@
     /* Immersive album stage */
     #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
       left: auto !important;
-      right: 24px !important;
+      right: 76px !important;
       bottom: 24px !important;
       top: auto !important;
       transform: scale(0.92) !important;
       transform-origin: bottom right;
       max-width: 310px;
+    }
+
+    body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
+      right: 24px !important;
+    }
+
+    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #desktop-toast,
+    #wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #desktop-toast {
+      right: 24px;
+      bottom: 92px;
     }
 
     #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed):not(.is-compact) #stage-container {
@@ -1889,12 +1899,16 @@
 
     #wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
       left: auto !important;
-      right: 24px !important;
+      right: 76px !important;
       bottom: 24px !important;
       top: auto !important;
       transform: scale(0.92) !important;
       transform-origin: bottom right;
       max-width: 310px;
+    }
+
+    body.is-desktop-wallpaper-mode #wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
+      right: 24px !important;
     }
 
     /* Ambient lockscreen & screensaver */
@@ -2944,10 +2958,11 @@
       position: absolute;
       bottom: 24px;
       right: 24px;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.9);
+      z-index: 28;
+      pointer-events: auto;
+      background: rgba(16, 13, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.94);
       width: 40px;
       height: 40px;
       border-radius: 11px;
@@ -2957,7 +2972,7 @@
       cursor: pointer;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       transition: background 0.18s ease, transform 0.15s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
@@ -8957,25 +8972,37 @@
       container.appendChild(frag);
     }
 
+    function closeDrawer() {
+      if (drawer) drawer.classList.remove("is-open");
+      if (recordingActionKey) {
+        recordingActionKey = null;
+        renderKeybindsUI();
+      }
+    }
+
     function toggleDrawer() {
       if (currentDesktopMode === "overlay") {
         if (window.pywebview?.api?.open_settings) {
-          try {
-            const res = window.pywebview.api.open_settings();
-            if (res && typeof res.catch === "function") res.catch(() => {});
-          } catch (_) {}
+          Promise.resolve(window.pywebview.api.open_settings())
+            .catch(() => {})
+            .finally(() => {
+              applyDesktopAppModeUI("app", { preserveOpen: true });
+              window.openSettingsDrawer("overlay");
+            });
           return;
         }
-        applyDesktopAppModeUI("app");
+        applyDesktopAppModeUI("app", { preserveOpen: true });
         window.openSettingsDrawer("overlay");
-        renderKeybindsUI();
         return;
       }
-      drawer.classList.toggle("is-open");
+      if (!drawer) return;
       if (drawer.classList.contains("is-open")) {
+        closeDrawer();
+      } else {
+        drawer.classList.add("is-open");
         setSettingsScope(currentDesktopMode || "app");
         renderKeybindsUI();
-        syncDesktopAppModeUI();
+        syncDesktopAppModeUI({ preserveOpen: true });
       }
     }
 
@@ -9376,7 +9403,8 @@
         }
 
         const tag = (e.target?.tagName || "").toLowerCase();
-        if ((tag === "input" || tag === "textarea" || tag === "select") && e.key !== "Escape") return;
+        const isEditable = tag === "input" || tag === "textarea" || tag === "select" || Boolean(e.target?.isContentEditable);
+        if (isEditable && e.key !== "Escape") return;
 
         // Escape dismisses modals in priority order: Command Palette -> Lockscreen -> Drawer -> Clean Feed
         if (e.key === "Escape") {
@@ -9386,9 +9414,9 @@
           } else if (isManualLockScreenActive) {
             e.preventDefault();
             setManualLockScreen(false);
-          } else if (drawer.classList.contains("is-open")) {
+          } else if (drawer && drawer.classList.contains("is-open")) {
             e.preventDefault();
-            drawer.classList.remove("is-open");
+            closeDrawer();
           } else if (settings.cleanFeed) {
             e.preventDefault();
             setCleanFeed(false);
@@ -9398,39 +9426,46 @@
 
         if (matchesKeybind(e, userKeybinds.commandPalette)) {
           e.preventDefault();
-          window.toggleCommandPalette();
+          if (!e.repeat) window.toggleCommandPalette();
         } else if (matchesKeybind(e, userKeybinds.lockScreen)) {
           e.preventDefault();
-          setManualLockScreen(!isManualLockScreenActive);
+          if (!e.repeat) setManualLockScreen(!isManualLockScreenActive);
         } else if (matchesKeybind(e, userKeybinds.toggleSettings)) {
           e.preventDefault();
-          toggleDrawer();
+          if (!e.repeat) toggleDrawer();
         } else if (matchesKeybind(e, userKeybinds.toggleCleanFeed)) {
           e.preventDefault();
-          setCleanFeed(!settings.cleanFeed);
+          if (!e.repeat) setCleanFeed(!settings.cleanFeed);
         } else if (matchesKeybind(e, userKeybinds.toggleImmersive)) {
           e.preventDefault();
-          setStageLayout(settings.stageLayout === "immersive" ? "classic" : "immersive");
-          showHudToast(settings.immersiveMode ? "Immersive Album Mode" : "Classic Stage", 1200);
+          if (!e.repeat) {
+            setStageLayout(settings.stageLayout === "immersive" ? "classic" : "immersive");
+            showHudToast(settings.immersiveMode ? "Immersive Album Mode" : "Classic Stage", 1200);
+          }
         } else if (matchesKeybind(e, userKeybinds.toggleKinetic)) {
           e.preventDefault();
-          const nextKinetic = settings.stageLayout !== "kinetic";
-          setStageLayout(nextKinetic ? "kinetic" : "classic");
-          showHudToast(nextKinetic ? "Kinetic 3D Stage" : "Classic Stage", 1200);
+          if (!e.repeat) {
+            const nextKinetic = settings.stageLayout !== "kinetic";
+            setStageLayout(nextKinetic ? "kinetic" : "classic");
+            showHudToast(nextKinetic ? "Kinetic 3D Stage" : "Classic Stage", 1200);
+          }
         } else if (matchesKeybind(e, userKeybinds.cycleStage)) {
           e.preventDefault();
-          cycleStageLayout();
+          if (!e.repeat) cycleStageLayout();
         } else if (matchesKeybind(e, userKeybinds.cycleVibe)) {
           e.preventDefault();
-          cycleVibePreset();
+          if (!e.repeat) cycleVibePreset();
         } else if (matchesKeybind(e, userKeybinds.toggleClock)) {
           e.preventDefault();
-          settings.showClock = !settings.showClock;
-          applyPositionStyles();
+          if (!e.repeat) {
+            settings.showClock = !settings.showClock;
+            applyPositionStyles();
+          }
         } else if (matchesKeybind(e, userKeybinds.playPause)) {
           e.preventDefault();
-          if (isDesktopApp && livePlayerState.source === "smtc") {
-            try { window.pywebview?.api?.media_command?.("play_pause")?.catch?.(() => {}); } catch (_) {}
+          if (e.repeat) return;
+          if (isDesktopApp && livePlayerState.source !== "manual" && livePlayerState.source !== "demo" && window.pywebview?.api?.media_command) {
+            try { window.pywebview.api.media_command("play_pause")?.catch?.(() => {}); } catch (_) {}
           } else {
             livePlayerState.isPlaying = !livePlayerState.isPlaying;
             updateTrackCardStatus();
@@ -9438,16 +9473,16 @@
           }
         } else if (matchesKeybind(e, userKeybinds.nextTrack) || (e.shiftKey && !e.ctrlKey && !e.altKey && (e.code === "ArrowRight" || e.key === "ArrowRight"))) {
           e.preventDefault();
-          triggerMediaTransport("next");
+          if (!e.repeat) triggerMediaTransport("next");
         } else if (matchesKeybind(e, userKeybinds.prevTrack) || (e.shiftKey && !e.ctrlKey && !e.altKey && (e.code === "ArrowLeft" || e.key === "ArrowLeft"))) {
           e.preventDefault();
-          triggerMediaTransport("previous");
+          if (!e.repeat) triggerMediaTransport("previous");
         } else if (matchesKeybind(e, userKeybinds.cycleTheme)) {
           e.preventDefault();
-          cycleNextTheme();
+          if (!e.repeat) cycleNextTheme();
         } else if (matchesKeybind(e, userKeybinds.resetPositions)) {
           e.preventDefault();
-          resetPositions();
+          if (!e.repeat) resetPositions();
         } else if (!e.ctrlKey && !e.altKey && !e.metaKey) {
           if (e.code === "BracketLeft" || e.key === "[") { e.preventDefault(); nudgeSyncOffset(-25); }
           else if (e.code === "BracketRight" || e.key === "]") { e.preventDefault(); nudgeSyncOffset(25); }
@@ -9459,9 +9494,16 @@
     function bindControls() {
       bindGlobalShortcuts();
 
-      gearBtn.addEventListener("click", toggleDrawer);
-      closeBtn.addEventListener("click", () => drawer.classList.remove("is-open"));
-      doneBtn.addEventListener("click", () => drawer.classList.remove("is-open"));
+      if (gearBtn) {
+        gearBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+        gearBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+        gearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDrawer();
+        });
+      }
+      closeBtn?.addEventListener("click", closeDrawer);
+      doneBtn?.addEventListener("click", closeDrawer);
 
       document.getElementById("drawer-tabs")?.addEventListener("click", (e) => {
         const btn = e.target.closest(".drawer-tab");
@@ -10560,7 +10602,7 @@
       updateSettingsScopeBanner();
     }
 
-    function applyDesktopAppModeUI(mode) {
+    function applyDesktopAppModeUI(mode, opts = {}) {
       const normalized = ["app", "wallpaper", "overlay"].includes(mode) ? mode : "app";
       currentDesktopMode = normalized;
       setBtnGroupActive("group-desktop-app-mode", "appmode", normalized);
@@ -10573,7 +10615,7 @@
       document.body.classList.toggle("is-desktop-wallpaper-mode", normalized === "wallpaper");
 
       if (normalized === "wallpaper" || normalized === "overlay") {
-        if (drawer) drawer.classList.remove("is-open");
+        if (drawer && !opts.preserveOpen) drawer.classList.remove("is-open");
         if (gearBtn) gearBtn.style.display = "none";
       } else if (gearBtn) {
         gearBtn.style.display = "";
@@ -10643,10 +10685,17 @@
     window.onOverlayOpacityChanged = (opacity) => syncOverlayOpacityUI(opacity);
 
     window.openSettingsDrawer = function(preferredScope) {
+      if (isDesktopApp && currentDesktopMode !== "app") {
+        applyDesktopAppModeUI("app", { preserveOpen: true });
+      }
       if (drawer) drawer.classList.add("is-open");
+      if (gearBtn && (!isDesktopApp || currentDesktopMode === "app")) {
+        gearBtn.style.display = "";
+      }
+      recordingActionKey = null;
       renderKeybindsUI();
       setSettingsScope(preferredScope || currentDesktopMode || "app");
-      syncDesktopAppModeUI();
+      syncDesktopAppModeUI({ preserveOpen: true });
     };
 
     window.onDesktopPowerStateChanged = function(state) {
@@ -10660,7 +10709,7 @@
       }
     };
 
-    async function syncDesktopAppModeUI() {
+    async function syncDesktopAppModeUI(opts = {}) {
       const row = document.getElementById("row-desktop-app-mode");
       const yieldRow = document.getElementById("row-auto-yield-mode");
       const titleEl = document.getElementById("drawer-title");
@@ -10676,7 +10725,7 @@
         if (!api) return;
         const res = await api.get_mode?.();
         const mode = typeof res === "string" ? res : (res && typeof res.mode === "string" ? res.mode : "");
-        if (mode) applyDesktopAppModeUI(mode);
+        if (mode) applyDesktopAppModeUI(mode, opts);
         const side = await api.get_overlay_side?.();
         if (typeof side === "string") syncOverlaySideUI(side);
         const onTop = await api.get_overlay_on_top?.();
@@ -10788,10 +10837,9 @@
       document.getElementById("mini-open-settings")?.addEventListener("click", async () => {
         if (window.pywebview?.api?.open_settings) {
           try { await window.pywebview.api.open_settings(); } catch (_) {}
-        } else {
-          applyDesktopAppModeUI("app");
-          window.openSettingsDrawer();
         }
+        applyDesktopAppModeUI("app", { preserveOpen: true });
+        window.openSettingsDrawer("overlay");
       });
     }
 

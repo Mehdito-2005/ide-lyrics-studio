@@ -155,25 +155,37 @@ function renderKeybindsUI() {
   container.appendChild(frag);
 }
 
+function closeDrawer() {
+  if (drawer) drawer.classList.remove("is-open");
+  if (recordingActionKey) {
+    recordingActionKey = null;
+    renderKeybindsUI();
+  }
+}
+
 function toggleDrawer() {
   if (currentDesktopMode === "overlay") {
     if (window.pywebview?.api?.open_settings) {
-      try {
-        const res = window.pywebview.api.open_settings();
-        if (res && typeof res.catch === "function") res.catch(() => {});
-      } catch (_) {}
+      Promise.resolve(window.pywebview.api.open_settings())
+        .catch(() => {})
+        .finally(() => {
+          applyDesktopAppModeUI("app", { preserveOpen: true });
+          window.openSettingsDrawer("overlay");
+        });
       return;
     }
-    applyDesktopAppModeUI("app");
+    applyDesktopAppModeUI("app", { preserveOpen: true });
     window.openSettingsDrawer("overlay");
-    renderKeybindsUI();
     return;
   }
-  drawer.classList.toggle("is-open");
+  if (!drawer) return;
   if (drawer.classList.contains("is-open")) {
+    closeDrawer();
+  } else {
+    drawer.classList.add("is-open");
     setSettingsScope(currentDesktopMode || "app");
     renderKeybindsUI();
-    syncDesktopAppModeUI();
+    syncDesktopAppModeUI({ preserveOpen: true });
   }
 }
 
@@ -574,7 +586,8 @@ function bindGlobalShortcuts() {
     }
 
     const tag = (e.target?.tagName || "").toLowerCase();
-    if ((tag === "input" || tag === "textarea" || tag === "select") && e.key !== "Escape") return;
+    const isEditable = tag === "input" || tag === "textarea" || tag === "select" || Boolean(e.target?.isContentEditable);
+    if (isEditable && e.key !== "Escape") return;
 
     // Escape dismisses modals in priority order: Command Palette -> Lockscreen -> Drawer -> Clean Feed
     if (e.key === "Escape") {
@@ -584,9 +597,9 @@ function bindGlobalShortcuts() {
       } else if (isManualLockScreenActive) {
         e.preventDefault();
         setManualLockScreen(false);
-      } else if (drawer.classList.contains("is-open")) {
+      } else if (drawer && drawer.classList.contains("is-open")) {
         e.preventDefault();
-        drawer.classList.remove("is-open");
+        closeDrawer();
       } else if (settings.cleanFeed) {
         e.preventDefault();
         setCleanFeed(false);
@@ -596,39 +609,46 @@ function bindGlobalShortcuts() {
 
     if (matchesKeybind(e, userKeybinds.commandPalette)) {
       e.preventDefault();
-      window.toggleCommandPalette();
+      if (!e.repeat) window.toggleCommandPalette();
     } else if (matchesKeybind(e, userKeybinds.lockScreen)) {
       e.preventDefault();
-      setManualLockScreen(!isManualLockScreenActive);
+      if (!e.repeat) setManualLockScreen(!isManualLockScreenActive);
     } else if (matchesKeybind(e, userKeybinds.toggleSettings)) {
       e.preventDefault();
-      toggleDrawer();
+      if (!e.repeat) toggleDrawer();
     } else if (matchesKeybind(e, userKeybinds.toggleCleanFeed)) {
       e.preventDefault();
-      setCleanFeed(!settings.cleanFeed);
+      if (!e.repeat) setCleanFeed(!settings.cleanFeed);
     } else if (matchesKeybind(e, userKeybinds.toggleImmersive)) {
       e.preventDefault();
-      setStageLayout(settings.stageLayout === "immersive" ? "classic" : "immersive");
-      showHudToast(settings.immersiveMode ? "Immersive Album Mode" : "Classic Stage", 1200);
+      if (!e.repeat) {
+        setStageLayout(settings.stageLayout === "immersive" ? "classic" : "immersive");
+        showHudToast(settings.immersiveMode ? "Immersive Album Mode" : "Classic Stage", 1200);
+      }
     } else if (matchesKeybind(e, userKeybinds.toggleKinetic)) {
       e.preventDefault();
-      const nextKinetic = settings.stageLayout !== "kinetic";
-      setStageLayout(nextKinetic ? "kinetic" : "classic");
-      showHudToast(nextKinetic ? "Kinetic 3D Stage" : "Classic Stage", 1200);
+      if (!e.repeat) {
+        const nextKinetic = settings.stageLayout !== "kinetic";
+        setStageLayout(nextKinetic ? "kinetic" : "classic");
+        showHudToast(nextKinetic ? "Kinetic 3D Stage" : "Classic Stage", 1200);
+      }
     } else if (matchesKeybind(e, userKeybinds.cycleStage)) {
       e.preventDefault();
-      cycleStageLayout();
+      if (!e.repeat) cycleStageLayout();
     } else if (matchesKeybind(e, userKeybinds.cycleVibe)) {
       e.preventDefault();
-      cycleVibePreset();
+      if (!e.repeat) cycleVibePreset();
     } else if (matchesKeybind(e, userKeybinds.toggleClock)) {
       e.preventDefault();
-      settings.showClock = !settings.showClock;
-      applyPositionStyles();
+      if (!e.repeat) {
+        settings.showClock = !settings.showClock;
+        applyPositionStyles();
+      }
     } else if (matchesKeybind(e, userKeybinds.playPause)) {
       e.preventDefault();
-      if (isDesktopApp && livePlayerState.source === "smtc") {
-        try { window.pywebview?.api?.media_command?.("play_pause")?.catch?.(() => {}); } catch (_) {}
+      if (e.repeat) return;
+      if (isDesktopApp && livePlayerState.source !== "manual" && livePlayerState.source !== "demo" && window.pywebview?.api?.media_command) {
+        try { window.pywebview.api.media_command("play_pause")?.catch?.(() => {}); } catch (_) {}
       } else {
         livePlayerState.isPlaying = !livePlayerState.isPlaying;
         updateTrackCardStatus();
@@ -636,16 +656,16 @@ function bindGlobalShortcuts() {
       }
     } else if (matchesKeybind(e, userKeybinds.nextTrack) || (e.shiftKey && !e.ctrlKey && !e.altKey && (e.code === "ArrowRight" || e.key === "ArrowRight"))) {
       e.preventDefault();
-      triggerMediaTransport("next");
+      if (!e.repeat) triggerMediaTransport("next");
     } else if (matchesKeybind(e, userKeybinds.prevTrack) || (e.shiftKey && !e.ctrlKey && !e.altKey && (e.code === "ArrowLeft" || e.key === "ArrowLeft"))) {
       e.preventDefault();
-      triggerMediaTransport("previous");
+      if (!e.repeat) triggerMediaTransport("previous");
     } else if (matchesKeybind(e, userKeybinds.cycleTheme)) {
       e.preventDefault();
-      cycleNextTheme();
+      if (!e.repeat) cycleNextTheme();
     } else if (matchesKeybind(e, userKeybinds.resetPositions)) {
       e.preventDefault();
-      resetPositions();
+      if (!e.repeat) resetPositions();
     } else if (!e.ctrlKey && !e.altKey && !e.metaKey) {
       if (e.code === "BracketLeft" || e.key === "[") { e.preventDefault(); nudgeSyncOffset(-25); }
       else if (e.code === "BracketRight" || e.key === "]") { e.preventDefault(); nudgeSyncOffset(25); }
@@ -657,9 +677,16 @@ function bindGlobalShortcuts() {
 function bindControls() {
   bindGlobalShortcuts();
 
-  gearBtn.addEventListener("click", toggleDrawer);
-  closeBtn.addEventListener("click", () => drawer.classList.remove("is-open"));
-  doneBtn.addEventListener("click", () => drawer.classList.remove("is-open"));
+  if (gearBtn) {
+    gearBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    gearBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+    gearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDrawer();
+    });
+  }
+  closeBtn?.addEventListener("click", closeDrawer);
+  doneBtn?.addEventListener("click", closeDrawer);
 
   document.getElementById("drawer-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".drawer-tab");

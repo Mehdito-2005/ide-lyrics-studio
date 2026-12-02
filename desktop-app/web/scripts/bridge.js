@@ -379,7 +379,7 @@ function setSettingsScope(scope) {
   updateSettingsScopeBanner();
 }
 
-function applyDesktopAppModeUI(mode) {
+function applyDesktopAppModeUI(mode, opts = {}) {
   const normalized = ["app", "wallpaper", "overlay"].includes(mode) ? mode : "app";
   currentDesktopMode = normalized;
   setBtnGroupActive("group-desktop-app-mode", "appmode", normalized);
@@ -392,7 +392,7 @@ function applyDesktopAppModeUI(mode) {
   document.body.classList.toggle("is-desktop-wallpaper-mode", normalized === "wallpaper");
 
   if (normalized === "wallpaper" || normalized === "overlay") {
-    if (drawer) drawer.classList.remove("is-open");
+    if (drawer && !opts.preserveOpen) drawer.classList.remove("is-open");
     if (gearBtn) gearBtn.style.display = "none";
   } else if (gearBtn) {
     gearBtn.style.display = "";
@@ -462,10 +462,17 @@ window.onOverlayGhostChanged = (enabled) => syncOverlayGhostUI(enabled);
 window.onOverlayOpacityChanged = (opacity) => syncOverlayOpacityUI(opacity);
 
 window.openSettingsDrawer = function(preferredScope) {
+  if (isDesktopApp && currentDesktopMode !== "app") {
+    applyDesktopAppModeUI("app", { preserveOpen: true });
+  }
   if (drawer) drawer.classList.add("is-open");
+  if (gearBtn && (!isDesktopApp || currentDesktopMode === "app")) {
+    gearBtn.style.display = "";
+  }
+  recordingActionKey = null;
   renderKeybindsUI();
   setSettingsScope(preferredScope || currentDesktopMode || "app");
-  syncDesktopAppModeUI();
+  syncDesktopAppModeUI({ preserveOpen: true });
 };
 
 window.onDesktopPowerStateChanged = function(state) {
@@ -479,7 +486,7 @@ window.onDesktopPowerStateChanged = function(state) {
   }
 };
 
-async function syncDesktopAppModeUI() {
+async function syncDesktopAppModeUI(opts = {}) {
   const row = document.getElementById("row-desktop-app-mode");
   const yieldRow = document.getElementById("row-auto-yield-mode");
   const titleEl = document.getElementById("drawer-title");
@@ -495,7 +502,7 @@ async function syncDesktopAppModeUI() {
     if (!api) return;
     const res = await api.get_mode?.();
     const mode = typeof res === "string" ? res : (res && typeof res.mode === "string" ? res.mode : "");
-    if (mode) applyDesktopAppModeUI(mode);
+    if (mode) applyDesktopAppModeUI(mode, opts);
     const side = await api.get_overlay_side?.();
     if (typeof side === "string") syncOverlaySideUI(side);
     const onTop = await api.get_overlay_on_top?.();
@@ -607,10 +614,9 @@ function bindDesktopBridgeControls() {
   document.getElementById("mini-open-settings")?.addEventListener("click", async () => {
     if (window.pywebview?.api?.open_settings) {
       try { await window.pywebview.api.open_settings(); } catch (_) {}
-    } else {
-      applyDesktopAppModeUI("app");
-      window.openSettingsDrawer();
     }
+    applyDesktopAppModeUI("app", { preserveOpen: true });
+    window.openSettingsDrawer("overlay");
   });
 }
 

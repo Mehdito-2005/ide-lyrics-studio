@@ -1162,12 +1162,22 @@ html[data-backdrop="blue"] body,
 /* Immersive album stage */
 #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
   left: auto !important;
-  right: 24px !important;
+  right: 76px !important;
   bottom: 24px !important;
   top: auto !important;
   transform: scale(0.92) !important;
   transform-origin: bottom right;
   max-width: 310px;
+}
+
+body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
+  right: 24px !important;
+}
+
+#wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #desktop-toast,
+#wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #desktop-toast {
+  right: 24px;
+  bottom: 92px;
 }
 
 #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed):not(.is-compact) #stage-container {
@@ -1756,12 +1766,16 @@ html[data-backdrop="blue"] body,
 
 #wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
   left: auto !important;
-  right: 24px !important;
+  right: 76px !important;
   bottom: 24px !important;
   top: auto !important;
   transform: scale(0.92) !important;
   transform-origin: bottom right;
   max-width: 310px;
+}
+
+body.is-desktop-wallpaper-mode #wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
+  right: 24px !important;
 }
 
 /* Ambient lockscreen & screensaver */

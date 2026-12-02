@@ -105,6 +105,7 @@ _SWP_SHOWWINDOW = 0x0040
 
 _SW_HIDE = 0
 _SW_SHOW = 5
+_SW_RESTORE = 9
 _DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4
 
 _DWMWA_NCRENDERING_POLICY = 2
@@ -1064,6 +1065,61 @@ class WallpaperHost:
         y = max(vy, min(y, vy + vh - h))
         return (x, y, w, h)
 
+    @classmethod
+    def clamp_rect_to_work_area(
+        cls,
+        rect: tuple[int, int, int, int],
+        min_size: tuple[int, int] = (280, 140),
+    ) -> tuple[int, int, int, int]:
+        """Clamp an App Window rect inside its monitor's visible work area (above the taskbar)."""
+        clamped = cls.clamp_rect_to_virtual_screen(rect, min_size=min_size)
+        if not _IS_WINDOWS or _user32 is None:
+            return clamped
+
+        x, y, w, h = clamped
+        cx, cy = x + w // 2, y + h // 2
+        best_work: Optional[tuple[int, int, int, int]] = None
+        fallback_work: Optional[tuple[int, int, int, int]] = None
+
+        try:
+            @_MONITORENUMPROC
+            def _work_cb(hmon: int, _hdc: int, _lprect: object, _lparam: int) -> bool:
+                nonlocal best_work, fallback_work
+                info = _MONITORINFOEXW()
+                info.cbSize = ctypes.sizeof(_MONITORINFOEXW)
+                if _user32.GetMonitorInfoW(hmon, ctypes.byref(info)):
+                    wrc = info.rcWork
+                    work = (
+                        int(wrc.left),
+                        int(wrc.top),
+                        max(1, int(wrc.right - wrc.left)),
+                        max(1, int(wrc.bottom - wrc.top)),
+                    )
+                    if info.dwFlags & _MONITORINFOF_PRIMARY:
+                        fallback_work = work
+                    elif fallback_work is None:
+                        fallback_work = work
+                    rc = info.rcMonitor
+                    if rc.left <= cx < rc.right and rc.top <= cy < rc.bottom:
+                        best_work = work
+                return True
+
+            _user32.EnumDisplayMonitors(None, None, _work_cb, 0)
+        except Exception:
+            return clamped
+
+        target_work = best_work or fallback_work
+        if target_work is None:
+            return clamped
+
+        wx, wy, ww, wh = target_work
+        min_w, min_h = max(1, int(min_size[0])), max(1, int(min_size[1]))
+        w = max(min_w, min(w, max(min_w, ww)))
+        h = max(min_h, min(h, max(min_h, wh)))
+        x = max(wx, min(x, wx + ww - w))
+        y = max(wy, min(y, wy + wh - h))
+        return (x, y, w, h)
+
     def _find_workerw(self) -> int:
         if not _IS_WINDOWS or _user32 is None:
             return 0
@@ -1613,6 +1669,66 @@ class WallpaperHost:
                     0,
                     _SWP_NOMOVE | _SWP_NOSIZE | _SWP_NOZORDER | _SWP_NOACTIVATE | _SWP_FRAMECHANGED,
                 )
+            return True
+
+        try:
+            return bool(_run_on_windows_ui_thread(native_form, _do_win))
+        except Exception:
+            return False
+
+    @classmethod
+    def focus_window(cls, hwnd: Any, *, native_form: Any = None) -> bool:
+        """Activate the interactive app window and route keyboard focus into the WebView."""
+        if _IS_MACOS:
+            nswin = _unwrap_native_window(hwnd, "makeKeyAndOrderFront_")
+            if nswin is None:
+                return False
+
+            def _do_mac() -> bool:
+                import AppKit  # type: ignore
+
+                with suppress(Exception):
+                    AppKit.NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
+                nswin.makeKeyAndOrderFront_(None)
+                return True
+
+            return _run_ui_bool(_run_on_macos_main_thread, _do_mac)
+
+        if _IS_LINUX:
+            return cls.present_linux_window(hwnd)
+
+        if not cls._is_valid_hwnd(hwnd) or _user32 is None:
+            return False
+
+        def _do_win() -> bool:
+            if _get_window_long is not None and _set_window_long is not None:
+                ex_style = int(_get_window_long(hwnd, _GWL_EXSTYLE))
+                cleaned = ex_style & ~(_WS_EX_TRANSPARENT | _WS_EX_NOACTIVATE)
+                if cleaned != ex_style:
+                    _set_window_long(hwnd, _GWL_EXSTYLE, cleaned)
+                    _user32.SetWindowPos(
+                        hwnd,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        _SWP_NOMOVE | _SWP_NOSIZE | _SWP_NOZORDER | _SWP_FRAMECHANGED,
+                    )
+            if _user32.IsIconic(hwnd):
+                _user32.ShowWindow(hwnd, _SW_RESTORE)
+            else:
+                _user32.ShowWindow(hwnd, _SW_SHOW)
+            if native_form is not None:
+                with suppress(Exception):
+                    native_form.BringToFront()
+                with suppress(Exception):
+                    native_form.Activate()
+                wv = getattr(native_form, "webview", None)
+                if wv is not None:
+                    with suppress(Exception):
+                        wv.Focus()
+            _user32.SetForegroundWindow(hwnd)
             return True
 
         try:

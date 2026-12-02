@@ -248,6 +248,17 @@ class DesktopAppController:
                     self._set_taskbar_visible(not self.start_hidden and self.mode == "app")
                 self.start_tray()
 
+    def _focus_window(self) -> None:
+        if self.wallpaper_host is None or not hasattr(self.wallpaper_host, "focus_window"):
+            return
+        handle = self._get_host_handle()
+        if handle:
+            safe_call(
+                self.wallpaper_host.focus_window,
+                handle,
+                native_form=self._get_native_form(),
+            )
+
     def _show_window(self) -> None:
         if self.window is None:
             return
@@ -263,6 +274,8 @@ class DesktopAppController:
                 safe_call(self.wallpaper_host.present_linux_window, handle)
         self._set_taskbar_visible(bool(IS_MACOS or IS_LINUX) and self.mode == "app")
         self._window_visible = True
+        if self.mode == "app":
+            self._focus_window()
 
     def _detach_wallpaper_if_attached(self, handle: Any = None) -> None:
         if not self._attached_to_wallpaper:
@@ -363,7 +376,7 @@ class DesktopAppController:
                 return
             if self._js_executor is None:
                 self._js_executor = ThreadPoolExecutor(
-                    max_workers=2,
+                    max_workers=1,
                     thread_name_prefix="ide-lyrics-js",
                 )
             executor = self._js_executor
@@ -612,9 +625,10 @@ class DesktopAppController:
                     is_overlay = normalized == "overlay"
                     self.mode = normalized
                     self._set_overlay_appearance(handle, is_overlay)
+                    target_handle = self._get_host_handle() or handle
                     if not is_overlay:
-                        self._apply_overlay_effects(handle, False)
-                        self._set_window_z_layer(handle, "normal")
+                        self._apply_overlay_effects(target_handle, False)
+                        self._set_window_z_layer(target_handle, "normal")
                     self._set_taskbar_visible(bool(IS_MACOS or IS_LINUX) and not is_overlay)
                     self._apply_window_geometry(normalized)
                     if show_window:
@@ -622,13 +636,17 @@ class DesktopAppController:
                         self._hidden_to_tray = False
                         if self.window is None:
                             self._window_visible = True
+                    target_handle = self._get_host_handle() or target_handle
                     if is_overlay:
-                        target_handle = self._get_host_handle() or handle
                         self._set_window_z_layer(
                             target_handle,
                             "top" if self.overlay_on_top else "bottom",
                         )
                         self._apply_overlay_effects(target_handle, True)
+                    else:
+                        self._apply_overlay_effects(target_handle, False)
+                        if show_window:
+                            self._focus_window()
             except Exception as exc:
                 get_logger().warning("set_mode(%s) failed: %s", normalized, exc)
                 return {"ok": False, "mode": self.mode, "error": str(exc)}
@@ -645,11 +663,16 @@ class DesktopAppController:
             self._push_current_snapshot()
         return {"ok": True, "mode": self.mode, "attached": attached}
 
-    def _clamp_geometry(self, rect: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
-        if self.wallpaper_host is not None and hasattr(self.wallpaper_host, "clamp_rect_to_virtual_screen"):
-            clamped = safe_call(self.wallpaper_host.clamp_rect_to_virtual_screen, rect)
-            if clamped is not None:
-                return clamped
+    def _clamp_geometry(self, rect: tuple[int, int, int, int], *, work_area: bool = False) -> tuple[int, int, int, int]:
+        if self.wallpaper_host is not None:
+            if work_area and hasattr(self.wallpaper_host, "clamp_rect_to_work_area"):
+                clamped = safe_call(self.wallpaper_host.clamp_rect_to_work_area, rect)
+                if clamped is not None:
+                    return clamped
+            if hasattr(self.wallpaper_host, "clamp_rect_to_virtual_screen"):
+                clamped = safe_call(self.wallpaper_host.clamp_rect_to_virtual_screen, rect)
+                if clamped is not None:
+                    return clamped
         return rect
 
     def _compute_overlay_side_rect(
@@ -693,7 +716,7 @@ class DesktopAppController:
             return
         saved = get_saved_geometry(mode, self.config_path)
         if saved is not None:
-            rect = self._clamp_geometry(saved)
+            rect = self._clamp_geometry(saved, work_area=(mode == "app"))
         elif mode == "overlay":
             rect = self._compute_overlay_side_rect(self.overlay_side)
         else:
@@ -701,7 +724,7 @@ class DesktopAppController:
             sw, sh = self._get_screen_size()
             x = max(0, (sw - w) // 2)
             y = max(0, (sh - h) // 2)
-            rect = (x, y, w, h)
+            rect = self._clamp_geometry((x, y, w, h), work_area=True)
         self._apply_rect(rect)
 
     def snap_overlay_side(self, side: str) -> dict[str, Any]:
@@ -974,13 +997,21 @@ class DesktopAppController:
     def open_settings_in_app_mode(self) -> None:
         prev_mode = self.mode if self.mode in VALID_MODES else "app"
         self.set_mode("app", show_window=True)
+        self._focus_window()
+        scope_js = json.dumps(prev_mode)
         self._eval_js(
-            f"window.openSettingsDrawer && window.openSettingsDrawer({json.dumps(prev_mode)})"
+            f"(function(){{"
+            f"window.onDesktopModeChanged&&window.onDesktopModeChanged('app');"
+            f"window.openSettingsDrawer&&window.openSettingsDrawer({scope_js});"
+            f"}})()",
+            background=True,
         )
 
     def open_command_palette(self) -> dict[str, Any]:
         if self.mode != "app" or not self._window_visible:
             self.set_mode("app", show_window=True)
+        else:
+            self._focus_window()
         self._eval_js("window.openCommandPalette && window.openCommandPalette()", background=True)
         return {"ok": True}
 
