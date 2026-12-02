@@ -1535,16 +1535,21 @@ body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mi
   --kinetic-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
+#wallpaper-container.is-kinetic-mode:not(.is-mini-overlay):not(.is-clean-feed):not(.is-compact) #stage-container {
+  perspective: 760px !important;
+  perspective-origin: 50% 36% !important;
+  transform: none !important;
+  overflow: hidden;
+}
+
 #kinetic-word-stage {
   display: none;
   position: absolute;
   inset: 0;
   align-items: center;
   justify-content: center;
-  perspective: 1100px;
   transform-style: preserve-3d;
   pointer-events: none;
-  overflow: hidden;
   z-index: 4;
   transform: translate3d(var(--kinetic-cam-x, 0px), 0, 0) rotateY(var(--kinetic-cam-yaw, 0deg));
   transition: transform var(--kinetic-cam-dur, 1150ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1));
@@ -1569,18 +1574,22 @@ body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mi
 @keyframes kineticWordPunchIn {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.18), calc(var(--ky, 0px) + 28px), 210px) rotateZ(var(--krot, 0deg)) scale(1.22);
+    transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.55), calc(var(--ky, 0px) - 7vh), -300px) rotateX(22deg) rotateY(calc(var(--kyaw, 0deg) * 1.25)) rotateZ(var(--krot, 0deg)) scale(0.65);
   }
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), 40px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.03 * var(--kinetic-beat, 0)));
+    transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), -90px) rotateX(12deg) rotateY(var(--kyaw, 0deg)) rotateZ(var(--krot, 0deg)) scale(calc(1.06 + 0.03 * var(--kinetic-beat, 0)));
   }
 }
 
 .kinetic-word-item {
+  --kx: 0vw;
+  --ky: 0px;
+  --krot: 0deg;
+  --kyaw: 0deg;
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 38%;
   margin: 0;
   padding: 0 28px;
   max-width: min(68vw, 860px);
@@ -1613,10 +1622,10 @@ body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mi
   opacity: 1;
   z-index: 10;
   filter: blur(0px);
-  transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), 40px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.03 * var(--kinetic-beat, 0)));
+  transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), -90px) rotateX(12deg) rotateY(var(--kyaw, 0deg)) rotateZ(var(--krot, 0deg)) scale(calc(1.06 + 0.03 * var(--kinetic-beat, 0)));
   animation: kineticWordPunchIn var(--kinetic-in-dur, 760ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
   text-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.58),
+    0 6px 26px rgba(0, 0, 0, 0.62),
     0 0 calc(20px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) color-mix(in srgb, var(--neon-glow, var(--cursor-glow)) 78%, #ffffff 22%),
     0 0 calc(40px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) color-mix(in srgb, var(--neon-glow-alt, var(--tok-method)) 62%, transparent);
 }
@@ -1644,34 +1653,36 @@ body.is-desktop-wallpaper-mode #wallpaper-container.is-immersive-mode:not(.is-mi
 }
 
 .kinetic-word-item[data-depth="1"] {
-  opacity: 0.62;
+  opacity: 0.72;
   z-index: 8;
-  filter: blur(calc(1.1px * var(--ide-dof-mult, 1)));
-  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.90), calc(var(--ky, 0px) - 44px), -65px) rotateZ(calc(var(--krot, 0deg) * 0.9)) scale(0.78);
+  filter: blur(calc(0.6px * var(--ide-dof-mult, 1)));
+  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.32), calc(var(--ky, 0px) + 13vh), 45px) rotateX(5deg) rotateY(calc(var(--kyaw, 0deg) * 1.15)) rotateZ(calc(var(--krot, 0deg) * 1.1)) scale(1.08);
+  text-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
 }
 
 .kinetic-word-item[data-depth="2"] {
-  opacity: 0.36;
+  opacity: 0.44;
   z-index: 6;
   will-change: auto;
-  filter: blur(calc(2.3px * var(--ide-dof-mult, 1)));
-  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.82), calc(var(--ky, 0px) - 84px), -165px) rotateZ(calc(var(--krot, 0deg) * 0.8)) scale(0.61);
+  filter: blur(calc(1.5px * var(--ide-dof-mult, 1)));
+  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.72), calc(var(--ky, 0px) + 26vh), 170px) rotateX(-4deg) rotateY(calc(var(--kyaw, 0deg) * 1.3)) rotateZ(calc(var(--krot, 0deg) * 1.25)) scale(1.12);
+  text-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
 }
 
 .kinetic-word-item[data-depth="3"] {
   opacity: 0.16;
   z-index: 4;
   will-change: auto;
-  filter: blur(calc(3.8px * var(--ide-dof-mult, 1)));
-  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.74), calc(var(--ky, 0px) - 120px), -265px) rotateZ(calc(var(--krot, 0deg) * 0.7)) scale(0.48);
+  filter: blur(calc(2.8px * var(--ide-dof-mult, 1)));
+  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 2.15), calc(var(--ky, 0px) + 41vh), 285px) rotateX(-14deg) rotateY(calc(var(--kyaw, 0deg) * 1.45)) rotateZ(calc(var(--krot, 0deg) * 1.4)) scale(1.16);
 }
 
 .kinetic-word-item[data-depth="4"] {
   opacity: 0;
   z-index: 2;
   will-change: auto;
-  filter: blur(calc(5.5px * var(--ide-dof-mult, 1)));
-  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.68), calc(var(--ky, 0px) - 152px), -360px) rotateZ(calc(var(--krot, 0deg) * 0.6)) scale(0.38);
+  filter: blur(calc(4.4px * var(--ide-dof-mult, 1)));
+  transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 2.60), calc(var(--ky, 0px) + 58vh), 390px) rotateX(-22deg) rotateY(calc(var(--kyaw, 0deg) * 1.6)) rotateZ(calc(var(--krot, 0deg) * 1.5)) scale(1.22);
 }
 
 #wallpaper-container[data-kinetic-speed="snappy"] .kinetic-word-item[data-depth="4"] {

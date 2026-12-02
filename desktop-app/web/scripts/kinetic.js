@@ -243,12 +243,13 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
 
     const seq = ++kineticWordSeq;
     const side = (seq % 2 === 1) ? -1 : 1;
-    const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
-    const maxVw = kMode === "line" ? 1.4 : 5.2;
-    const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
-    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
+    const lenFactor = Math.max(0.32, 1 - Math.max(0, chunk.text.length - 8) / 28);
+    const maxVw = kMode === "line" ? 3.0 : 8.5;
+    const rawVw = (5.2 + ((seq * 2) % 3) * 1.4) * lenFactor;
+    const kxVw = side * Math.min(maxVw, rawVw);
     const kyPx = ((seq % 3) - 1) * 5;
-    const kRot = side * (0.35 + (seq % 3) * 0.15);
+    const kRot = side * (0.6 + (seq % 3) * 0.25);
+    const kYaw = -side * (8.5 + (seq % 3) * 2.0) * (kMode === "line" ? 0.55 : 1.0);
 
     const children = kineticStageEl.children;
     for (let i = children.length - 1; i >= 0; i--) {
@@ -266,6 +267,7 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
     el.style.setProperty("--kx", `${kxVw.toFixed(2)}vw`);
     el.style.setProperty("--ky", `${kyPx.toFixed(0)}px`);
     el.style.setProperty("--krot", `${kRot.toFixed(2)}deg`);
+    el.style.setProperty("--kyaw", `${kYaw.toFixed(2)}deg`);
 
     const spans = new Array(chunk.words.length);
     for (let i = 0; i < chunk.words.length; i++) {
@@ -282,10 +284,10 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
     activeKineticSpans = spans;
     lastKineticActiveWordIdx = -2;
 
-    const camShift = kSpeed === "chill" ? 3.0 : 5.0;
-    const camYaw = kSpeed === "chill" ? 0.65 : 1.1;
+    const camShift = kSpeed === "chill" ? 6.0 : 10.0;
+    const camYaw = kSpeed === "chill" ? 1.4 : 2.0;
     kineticStageEl.style.setProperty("--kinetic-cam-x", `${(-side * camShift).toFixed(1)}px`);
-    kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(side * camYaw).toFixed(2)}deg`);
+    kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(-side * camYaw).toFixed(2)}deg`);
   }
 
   const activeWordAbs = activeWordIdx >= 0 ? activeWordIdx : -1;
