@@ -705,8 +705,8 @@ function applyCustomBackground() {
     ? livePlayerState.artworkUrl.trim()
     : fallbackCardArt.trim();
   const hasValidArtwork = Boolean(artUrl && artUrl !== DEFAULT_TRACK_ART_SVG);
-  const kineticNeedsArt = settings.stageLayout === "kinetic" && !isSolidBackdrop(mode) && mode !== "custom";
-  const artworkActive = (mode === "artwork" || kineticNeedsArt) && hasValidArtwork;
+  const stageNeedsArt = (settings.stageLayout === "kinetic" || settings.stageLayout === "immersive") && !isSolidBackdrop(mode) && mode !== "custom";
+  const artworkActive = (mode === "artwork" || stageNeedsArt) && hasValidArtwork;
 
   const imgEl = document.getElementById("wallpaper-custom-bg-img");
   const heroEl = document.getElementById("wallpaper-artwork-hero");

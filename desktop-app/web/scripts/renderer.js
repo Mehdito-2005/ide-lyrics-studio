@@ -852,7 +852,7 @@ function render(now) {
   updateSmoothedSpectrum(now, dt, playTime, isCurrentlySpeaking);
 
   const curBackdrop = settings.backdropMode;
-  const kineticArtBg = settings.stageLayout === "kinetic"
+  const stageArtBg = (settings.stageLayout === "kinetic" || settings.stageLayout === "immersive")
     && wallpaperContainer?.classList.contains("has-artwork-bg")
     && curBackdrop !== "custom"
     && !isSolidBackdrop(curBackdrop);
@@ -863,7 +863,7 @@ function render(now) {
     )
   );
 
-  if (isLockOrSaver || settings.showWaves === false || isFlatCompact || isSolidBackdrop(curBackdrop) || curBackdrop === "simple" || curBackdrop === "custom" || kineticArtBg) {
+  if (isLockOrSaver || settings.showWaves === false || isFlatCompact || isSolidBackdrop(curBackdrop) || curBackdrop === "simple" || curBackdrop === "custom" || stageArtBg) {
     if (!canvasCleared) {
       ctx.clearRect(0, 0, viewportW, viewportH);
       canvasCleared = true;

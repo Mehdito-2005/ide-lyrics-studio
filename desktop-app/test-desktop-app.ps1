@@ -1088,7 +1088,7 @@ def test_live_wallpaper_html_invariants():
         "function updateKineticWordStage(", "function setStageLayout(", "function setManualLockScreen(",
         "toggleKinetic:", "lockScreen:",
         "--ide-dof-mult", "--ide-glow-mult", "kineticWordSeq", "data-side",
-        "--kinetic-bg-x", "kineticWordPunchIn",
+        "--kinetic-tok-dur", "kineticWordPunchIn",
         "--contrast-glow", "--contrast-glow-alt", "computeComplementaryGlowPair",
         "--neon-glow", "data-neon-style", "dual-orbit", "neonColorMode",
         # Command palette, search, kinetic chunking & rendering optimizations

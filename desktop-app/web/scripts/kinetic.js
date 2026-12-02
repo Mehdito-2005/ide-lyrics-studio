@@ -23,9 +23,6 @@ function clearKineticStage() {
     kineticStageEl.style.removeProperty("--kinetic-cam-yaw");
     kineticStageEl.style.removeProperty("--kinetic-beat");
   }
-  if (wallpaperContainer) {
-    wallpaperContainer.style.removeProperty("--kinetic-bg-x");
-  }
 }
 
 function buildKineticChunks(line, mode = "phrase") {
@@ -232,9 +229,9 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
 
   const chunkSig = `${livePlayerState.title || demoIndex}:${activeLineIdx}:${chunkIdx}:${chunk.text}`;
   const nowMs = performance.now();
-  const minHoldMs = kSpeed === "chill" ? 240 : (kSpeed === "snappy" ? 0 : 140);
+  const minHoldMs = kSpeed === "chill" ? 320 : (kSpeed === "snappy" ? 60 : 160);
   const lineChanged = activeLineIdx !== lastKineticLineIdx;
-  const maxDepth = kSpeed === "snappy" ? 4 : 3;
+  const maxDepth = 4;
 
   if (chunkSig !== lastKineticSignature) {
     if (!lineChanged && lastKineticSpawnMs > 0 && minHoldMs > 0 && (nowMs - lastKineticSpawnMs) < minHoldMs) {
@@ -246,12 +243,12 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
 
     const seq = ++kineticWordSeq;
     const side = (seq % 2 === 1) ? -1 : 1;
-    const lenFactor = Math.max(0.18, 1 - Math.max(0, chunk.text.length - 8) / 28);
-    const maxVw = kMode === "line" ? 1.8 : 7.2;
-    const rawVw = (2.4 + ((seq * 3) % 3) * 1.1) * lenFactor;
-    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.82 : 1.0);
-    const kyPx = Math.max(-18, Math.min(12, ((seq * 11) % 26) - 14 - (side > 0 ? 4 : 0)));
-    const kRot = side * (0.45 + (seq % 3) * 0.25);
+    const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
+    const maxVw = kMode === "line" ? 1.4 : 5.2;
+    const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
+    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
+    const kyPx = ((seq % 3) - 1) * 5;
+    const kRot = side * (0.35 + (seq % 3) * 0.15);
 
     const children = kineticStageEl.children;
     for (let i = children.length - 1; i >= 0; i--) {
@@ -285,11 +282,10 @@ function updateKineticWordStage(curLine, activeLineIdx, activeWordIdx, isSpeakin
     activeKineticSpans = spans;
     lastKineticActiveWordIdx = -2;
 
-    kineticStageEl.style.setProperty("--kinetic-cam-x", `${(-side * 10).toFixed(1)}px`);
-    kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(side * 2.1).toFixed(2)}deg`);
-    if (wallpaperContainer) {
-      wallpaperContainer.style.setProperty("--kinetic-bg-x", `${(-side * 14).toFixed(1)}px`);
-    }
+    const camShift = kSpeed === "chill" ? 3.0 : 5.0;
+    const camYaw = kSpeed === "chill" ? 0.65 : 1.1;
+    kineticStageEl.style.setProperty("--kinetic-cam-x", `${(-side * camShift).toFixed(1)}px`);
+    kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(side * camYaw).toFixed(2)}deg`);
   }
 
   const activeWordAbs = activeWordIdx >= 0 ? activeWordIdx : -1;

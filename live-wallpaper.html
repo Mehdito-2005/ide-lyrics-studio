@@ -1076,7 +1076,8 @@
 
     #wallpaper-container[data-backdrop="custom"].has-custom-bg #wallpaper-custom-bg,
     #wallpaper-container[data-backdrop="artwork"].has-artwork-bg #wallpaper-custom-bg,
-    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg {
+    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg,
+    #wallpaper-container.is-immersive-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg {
       display: block;
     }
 
@@ -1091,18 +1092,20 @@
     }
 
     @keyframes wpKenBurnsKineticDrift {
-      0% { transform: translate3d(var(--kinetic-bg-x, 0px), -0.6%, 0) scale(calc(1.08 + var(--cinematic-bass, 0) * 0.035)); }
-      100% { transform: translate3d(var(--kinetic-bg-x, 0px), 0.6%, 0) scale(calc(1.15 + var(--cinematic-bass, 0) * 0.035)); }
+      0% { transform: scale(calc(1.03 + var(--cinematic-bass, 0) * 0.02)); }
+      100% { transform: scale(calc(1.08 + var(--cinematic-bass, 0) * 0.02)); }
     }
 
     #wallpaper-container[data-backdrop="artwork"] #wallpaper-custom-bg-img,
-    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg-img {
+    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg-img,
+    #wallpaper-container.is-immersive-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-custom-bg-img {
       filter: blur(56px) saturate(1.38) brightness(var(--art-img-brightness, 0.78));
       transform: scale(1.22);
       transition: opacity 0.45s ease, transform 0.25s ease-out;
     }
 
-    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-artwork-hero {
+    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-artwork-hero,
+    #wallpaper-container.is-immersive-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wallpaper-artwork-hero {
       top: 0;
       left: 0;
       width: 100%;
@@ -1110,11 +1113,11 @@
       -webkit-mask-image: none;
       mask-image: none;
       filter: brightness(var(--art-img-brightness, 0.92));
-      transform: translate3d(var(--kinetic-bg-x, 0px), 0px, 0px) scale(calc(1.10 + var(--cinematic-bass, 0) * 0.035));
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.25s ease;
+      transform: scale(calc(1.04 + var(--cinematic-bass, 0) * 0.02));
+      transition: opacity 0.45s ease, filter 0.25s ease;
     }
 
-    #wallpaper-container.has-ken-burns[data-backdrop="artwork"]:not(.is-solid-backdrop):not(.is-compact):not(.is-kinetic-mode) #wallpaper-artwork-hero {
+    #wallpaper-container.has-ken-burns[data-backdrop="artwork"]:not(.is-solid-backdrop):not(.is-compact):not(.is-kinetic-mode):not(.is-immersive-mode) #wallpaper-artwork-hero {
       animation: wpKenBurnsHeroDrift 28s ease-in-out infinite alternate;
     }
 
@@ -1122,8 +1125,9 @@
       animation: wpKenBurnsDrift 28s ease-in-out infinite alternate;
     }
 
-    #wallpaper-container.has-ken-burns.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop):not(.is-compact) #wallpaper-artwork-hero {
-      animation: wpKenBurnsKineticDrift 28s ease-in-out infinite alternate;
+    #wallpaper-container.has-ken-burns.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop):not(.is-compact) #wallpaper-artwork-hero,
+    #wallpaper-container.has-ken-burns.is-immersive-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop):not(.is-compact) #wallpaper-artwork-hero {
+      animation: wpKenBurnsKineticDrift 34s ease-in-out infinite alternate;
     }
 
     #wallpaper-container.is-playback-paused #wallpaper-custom-bg img,
@@ -1131,7 +1135,8 @@
       animation-play-state: paused !important;
     }
 
-    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wave-canvas {
+    #wallpaper-container.is-kinetic-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wave-canvas,
+    #wallpaper-container.is-immersive-mode.has-artwork-bg:not([data-backdrop="custom"]):not(.is-solid-backdrop) #wave-canvas {
       display: none !important;
     }
 
@@ -1154,7 +1159,8 @@
 
     #wallpaper-container[data-backdrop="artwork"] .custom-bg-scrim,
     #wallpaper-container[data-backdrop="custom"] .custom-bg-scrim,
-    #wallpaper-container.is-kinetic-mode:not(.is-solid-backdrop) .custom-bg-scrim {
+    #wallpaper-container.is-kinetic-mode:not(.is-solid-backdrop) .custom-bg-scrim,
+    #wallpaper-container.is-immersive-mode:not(.is-solid-backdrop) .custom-bg-scrim {
       background:
         linear-gradient(
           180deg,
@@ -1288,85 +1294,21 @@
 
     /* Immersive album stage */
     #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
-      top: 28px !important;
-      bottom: auto !important;
-      left: 50% !important;
-      right: auto !important;
-      transform: translateX(-50%) !important;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      background: transparent;
-      border-color: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: none;
-      max-width: min(720px, 88vw);
-      width: auto;
-      gap: 10px;
-      padding: 4px 20px 14px;
-      cursor: default;
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card:hover {
-      border-color: transparent;
-      box-shadow: none;
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-art {
-      width: 176px;
-      height: 176px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 22px 60px rgba(0, 0, 0, 0.72),
-        0 0 42px color-mix(in srgb, var(--tok-keyword) 24%, transparent);
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-info {
-      align-items: center;
-      text-align: center;
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-meta-row {
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-title {
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      max-width: min(640px, 84vw);
-      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-artist {
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.72);
-      margin-top: 3px;
-      max-width: min(560px, 80vw);
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .audio-indicator {
-      display: none;
-    }
-
-    #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-progress-track {
-      left: 22%;
-      right: 22%;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      left: auto !important;
+      right: 24px !important;
+      bottom: 24px !important;
+      top: auto !important;
+      transform: scale(0.92) !important;
+      transform-origin: bottom right;
+      max-width: 310px;
     }
 
     #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed):not(.is-compact) #stage-container {
-      top: 292px !important;
+      top: 0 !important;
       left: 0 !important;
       width: 100% !important;
-      height: calc(100% - 304px) !important;
-      transform-origin: top center;
+      height: 100% !important;
+      transform-origin: center center;
       transform: scale(min(1, var(--visualizer-scale, 1))) !important;
       overflow: hidden;
     }
@@ -1383,26 +1325,6 @@
 
     #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #code-plane .code-line:not(.is-rtl) .code-gutter {
       display: none;
-    }
-
-    @media (max-height: 700px) {
-      #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #track-card {
-        top: 14px !important;
-        gap: 6px;
-        padding: 2px 14px 10px;
-      }
-      #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-art {
-        width: 120px;
-        height: 120px;
-        border-radius: 14px;
-      }
-      #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) .track-title {
-        font-size: 17px;
-      }
-      #wallpaper-container.is-immersive-mode:not(.is-mini-overlay):not(.is-clean-feed) #stage-container {
-        top: 214px !important;
-        height: calc(100% - 222px) !important;
-      }
     }
 
     /* Lyric contrast presets */
@@ -1712,25 +1634,28 @@
 
     /* Kinetic 3D stage */
     #wallpaper-container[data-kinetic-speed="chill"] {
-      --kinetic-in-dur: 760ms;
-      --kinetic-glide-dur: 920ms;
-      --kinetic-cam-dur: 1100ms;
-      --kinetic-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --kinetic-in-dur: 1150ms;
+      --kinetic-glide-dur: 1450ms;
+      --kinetic-cam-dur: 1650ms;
+      --kinetic-tok-dur: 480ms;
+      --kinetic-ease: cubic-bezier(0.22, 0.85, 0.32, 1);
     }
 
     #wallpaper-container[data-kinetic-speed="normal"],
     #wallpaper-container:not([data-kinetic-speed]) {
-      --kinetic-in-dur: 540ms;
-      --kinetic-glide-dur: 680ms;
-      --kinetic-cam-dur: 820ms;
-      --kinetic-ease: cubic-bezier(0.19, 1, 0.22, 1);
+      --kinetic-in-dur: 760ms;
+      --kinetic-glide-dur: 980ms;
+      --kinetic-cam-dur: 1150ms;
+      --kinetic-tok-dur: 320ms;
+      --kinetic-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #wallpaper-container[data-kinetic-speed="snappy"] {
-      --kinetic-in-dur: 380ms;
-      --kinetic-glide-dur: 480ms;
-      --kinetic-cam-dur: 580ms;
-      --kinetic-ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --kinetic-in-dur: 460ms;
+      --kinetic-glide-dur: 600ms;
+      --kinetic-cam-dur: 720ms;
+      --kinetic-tok-dur: 200ms;
+      --kinetic-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
     #kinetic-word-stage {
@@ -1745,7 +1670,7 @@
       overflow: hidden;
       z-index: 4;
       transform: translate3d(var(--kinetic-cam-x, 0px), 0, 0) rotateY(var(--kinetic-cam-yaw, 0deg));
-      transition: transform var(--kinetic-cam-dur, 820ms) var(--kinetic-ease, cubic-bezier(0.19, 1, 0.22, 1));
+      transition: transform var(--kinetic-cam-dur, 1150ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1));
     }
 
     @media (max-width: 900px) {
@@ -1767,15 +1692,11 @@
     @keyframes kineticWordPunchIn {
       0% {
         opacity: 0;
-        transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.78), calc(var(--ky, 0px) + 26px), 40px) rotateZ(var(--krot, 0deg)) scale(0.94);
-      }
-      65% {
-        opacity: 1;
-        transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px), 108px) rotateZ(var(--krot, 0deg)) scale(1.025);
+        transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.65), calc(var(--ky, 0px) + 34px), -10px) rotateZ(var(--krot, 0deg)) scale(0.90);
       }
       100% {
         opacity: 1;
-        transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 3px * var(--kinetic-beat, 0)), 96px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.055 * var(--kinetic-beat, 0)));
+        transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), 60px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.035 * var(--kinetic-beat, 0)));
       }
     }
 
@@ -1792,48 +1713,47 @@
       overflow-wrap: break-word;
       line-height: 1.12;
       font-family: "Inter", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      font-size: clamp(2.1rem, 4.5vw, 4.2rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: #ffffff;
       will-change: transform, opacity;
       transform-origin: center center;
-      transition: transform var(--kinetic-glide-dur, 680ms) var(--kinetic-ease, cubic-bezier(0.19, 1, 0.22, 1)), opacity var(--kinetic-glide-dur, 680ms) ease, filter var(--kinetic-glide-dur, 680ms) ease;
+      transition: transform var(--kinetic-glide-dur, 980ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1)), opacity var(--kinetic-glide-dur, 980ms) cubic-bezier(0.25, 0.8, 0.35, 1), filter var(--kinetic-glide-dur, 980ms) ease;
     }
 
     #wallpaper-container[data-kinetic-mode="line"] .kinetic-word-item {
       max-width: min(76vw, 980px);
+      font-size: clamp(1.7rem, 3.6vw, 3.3rem);
     }
 
     .kinetic-tok {
       display: inline-block;
-      transition: color 0.16s ease, transform 0.18s ease, text-shadow 0.18s ease;
+      transition: color var(--kinetic-tok-dur, 320ms) ease, opacity var(--kinetic-tok-dur, 320ms) ease, transform var(--kinetic-tok-dur, 320ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1)), text-shadow var(--kinetic-tok-dur, 320ms) ease;
     }
 
     .kinetic-word-item[data-depth="0"] {
-      font-size: clamp(2.0rem, 4.4vw, 4.1rem);
       opacity: 1;
       z-index: 10;
       filter: blur(0px);
-      transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 3px * var(--kinetic-beat, 0)), 96px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.055 * var(--kinetic-beat, 0)));
-      animation: kineticWordPunchIn var(--kinetic-in-dur, 540ms) var(--kinetic-ease, cubic-bezier(0.19, 1, 0.22, 1)) both;
+      transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--kinetic-beat, 0)), 60px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.035 * var(--kinetic-beat, 0)));
+      animation: kineticWordPunchIn var(--kinetic-in-dur, 760ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
       text-shadow:
         0 4px 24px rgba(0, 0, 0, 0.58),
         0 0 calc(20px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) color-mix(in srgb, var(--neon-glow, var(--cursor-glow)) 78%, #ffffff 22%),
         0 0 calc(40px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) color-mix(in srgb, var(--neon-glow-alt, var(--tok-method)) 62%, transparent);
     }
 
-    #wallpaper-container[data-kinetic-mode="line"] .kinetic-word-item[data-depth="0"] {
-      font-size: clamp(1.7rem, 3.6vw, 3.3rem);
-    }
-
     .kinetic-word-item[data-depth="0"] .kinetic-tok.is-sung {
       color: rgba(255, 255, 255, 0.92);
+      opacity: 0.94;
       text-shadow: 0 3px 16px rgba(0, 0, 0, 0.5);
     }
 
     .kinetic-word-item[data-depth="0"] .kinetic-tok.is-active {
       color: #ffffff;
-      transform: translateY(-1px) scale(1.045);
+      opacity: 1;
+      transform: translateY(-1.5px) scale(1.035);
       text-shadow:
         0 4px 22px rgba(0, 0, 0, 0.55),
         0 0 calc(20px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) var(--neon-glow, var(--cursor-glow)),
@@ -1841,43 +1761,40 @@
     }
 
     .kinetic-word-item[data-depth="0"] .kinetic-tok.is-upcoming {
-      color: rgba(255, 255, 255, 0.54);
+      color: rgba(255, 255, 255, 0.58);
+      opacity: 0.62;
       text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
     }
 
     .kinetic-word-item[data-depth="1"] {
-      font-size: clamp(1.85rem, 3.9vw, 3.6rem);
-      opacity: 0.42;
+      opacity: 0.62;
       z-index: 8;
-      filter: blur(calc(1.8px * var(--ide-dof-mult, 1)));
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.04), calc(var(--ky, 0px) - 20px), -70px) rotateZ(calc(var(--krot, 0deg) * 1.08)) scale(0.86);
+      filter: blur(calc(1.1px * var(--ide-dof-mult, 1)));
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.92), calc(var(--ky, 0px) - 44px), -55px) rotateZ(calc(var(--krot, 0deg) * 0.9)) scale(0.78);
     }
 
     .kinetic-word-item[data-depth="2"] {
-      font-size: clamp(1.7rem, 3.5vw, 3.2rem);
-      opacity: 0.22;
+      opacity: 0.36;
       z-index: 6;
       will-change: auto;
-      filter: blur(calc(3.6px * var(--ide-dof-mult, 1)));
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.08), calc(var(--ky, 0px) - 42px), -160px) rotateZ(calc(var(--krot, 0deg) * 1.15)) scale(0.74);
+      filter: blur(calc(2.3px * var(--ide-dof-mult, 1)));
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.84), calc(var(--ky, 0px) - 84px), -145px) rotateZ(calc(var(--krot, 0deg) * 0.8)) scale(0.61);
     }
 
     .kinetic-word-item[data-depth="3"] {
-      font-size: clamp(1.55rem, 3.1vw, 2.85rem);
-      opacity: 0.10;
+      opacity: 0.16;
       z-index: 4;
       will-change: auto;
-      filter: blur(calc(5.6px * var(--ide-dof-mult, 1)));
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.12), calc(var(--ky, 0px) - 62px), -250px) rotateZ(calc(var(--krot, 0deg) * 1.22)) scale(0.63);
+      filter: blur(calc(3.8px * var(--ide-dof-mult, 1)));
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.76), calc(var(--ky, 0px) - 120px), -235px) rotateZ(calc(var(--krot, 0deg) * 0.7)) scale(0.48);
     }
 
     .kinetic-word-item[data-depth="4"] {
-      font-size: clamp(1.4rem, 2.8vw, 2.5rem);
       opacity: 0;
       z-index: 2;
       will-change: auto;
-      filter: blur(calc(8px * var(--ide-dof-mult, 1)));
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.15), calc(var(--ky, 0px) - 80px), -340px) rotateZ(calc(var(--krot, 0deg) * 1.28)) scale(0.54);
+      filter: blur(calc(5.5px * var(--ide-dof-mult, 1)));
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.70), calc(var(--ky, 0px) - 152px), -320px) rotateZ(calc(var(--krot, 0deg) * 0.6)) scale(0.38);
     }
 
     #wallpaper-container[data-kinetic-speed="snappy"] .kinetic-word-item[data-depth="4"] {
@@ -6860,9 +6777,6 @@
         kineticStageEl.style.removeProperty("--kinetic-cam-yaw");
         kineticStageEl.style.removeProperty("--kinetic-beat");
       }
-      if (wallpaperContainer) {
-        wallpaperContainer.style.removeProperty("--kinetic-bg-x");
-      }
     }
 
     function buildKineticChunks(line, mode = "phrase") {
@@ -7069,9 +6983,9 @@
 
       const chunkSig = `${livePlayerState.title || demoIndex}:${activeLineIdx}:${chunkIdx}:${chunk.text}`;
       const nowMs = performance.now();
-      const minHoldMs = kSpeed === "chill" ? 240 : (kSpeed === "snappy" ? 0 : 140);
+      const minHoldMs = kSpeed === "chill" ? 320 : (kSpeed === "snappy" ? 60 : 160);
       const lineChanged = activeLineIdx !== lastKineticLineIdx;
-      const maxDepth = kSpeed === "snappy" ? 4 : 3;
+      const maxDepth = 4;
 
       if (chunkSig !== lastKineticSignature) {
         if (!lineChanged && lastKineticSpawnMs > 0 && minHoldMs > 0 && (nowMs - lastKineticSpawnMs) < minHoldMs) {
@@ -7083,12 +6997,12 @@
 
         const seq = ++kineticWordSeq;
         const side = (seq % 2 === 1) ? -1 : 1;
-        const lenFactor = Math.max(0.18, 1 - Math.max(0, chunk.text.length - 8) / 28);
-        const maxVw = kMode === "line" ? 1.8 : 7.2;
-        const rawVw = (2.4 + ((seq * 3) % 3) * 1.1) * lenFactor;
-        const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.82 : 1.0);
-        const kyPx = Math.max(-18, Math.min(12, ((seq * 11) % 26) - 14 - (side > 0 ? 4 : 0)));
-        const kRot = side * (0.45 + (seq % 3) * 0.25);
+        const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
+        const maxVw = kMode === "line" ? 1.4 : 5.2;
+        const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
+        const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
+        const kyPx = ((seq % 3) - 1) * 5;
+        const kRot = side * (0.35 + (seq % 3) * 0.15);
 
         const children = kineticStageEl.children;
         for (let i = children.length - 1; i >= 0; i--) {
@@ -7122,11 +7036,10 @@
         activeKineticSpans = spans;
         lastKineticActiveWordIdx = -2;
 
-        kineticStageEl.style.setProperty("--kinetic-cam-x", `${(-side * 10).toFixed(1)}px`);
-        kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(side * 2.1).toFixed(2)}deg`);
-        if (wallpaperContainer) {
-          wallpaperContainer.style.setProperty("--kinetic-bg-x", `${(-side * 14).toFixed(1)}px`);
-        }
+        const camShift = kSpeed === "chill" ? 3.0 : 5.0;
+        const camYaw = kSpeed === "chill" ? 0.65 : 1.1;
+        kineticStageEl.style.setProperty("--kinetic-cam-x", `${(-side * camShift).toFixed(1)}px`);
+        kineticStageEl.style.setProperty("--kinetic-cam-yaw", `${(side * camYaw).toFixed(2)}deg`);
       }
 
       const activeWordAbs = activeWordIdx >= 0 ? activeWordIdx : -1;
@@ -7995,7 +7908,7 @@
       updateSmoothedSpectrum(now, dt, playTime, isCurrentlySpeaking);
 
       const curBackdrop = settings.backdropMode;
-      const kineticArtBg = settings.stageLayout === "kinetic"
+      const stageArtBg = (settings.stageLayout === "kinetic" || settings.stageLayout === "immersive")
         && wallpaperContainer?.classList.contains("has-artwork-bg")
         && curBackdrop !== "custom"
         && !isSolidBackdrop(curBackdrop);
@@ -8006,7 +7919,7 @@
         )
       );
 
-      if (isLockOrSaver || settings.showWaves === false || isFlatCompact || isSolidBackdrop(curBackdrop) || curBackdrop === "simple" || curBackdrop === "custom" || kineticArtBg) {
+      if (isLockOrSaver || settings.showWaves === false || isFlatCompact || isSolidBackdrop(curBackdrop) || curBackdrop === "simple" || curBackdrop === "custom" || stageArtBg) {
         if (!canvasCleared) {
           ctx.clearRect(0, 0, viewportW, viewportH);
           canvasCleared = true;
@@ -8776,8 +8689,8 @@
         ? livePlayerState.artworkUrl.trim()
         : fallbackCardArt.trim();
       const hasValidArtwork = Boolean(artUrl && artUrl !== DEFAULT_TRACK_ART_SVG);
-      const kineticNeedsArt = settings.stageLayout === "kinetic" && !isSolidBackdrop(mode) && mode !== "custom";
-      const artworkActive = (mode === "artwork" || kineticNeedsArt) && hasValidArtwork;
+      const stageNeedsArt = (settings.stageLayout === "kinetic" || settings.stageLayout === "immersive") && !isSolidBackdrop(mode) && mode !== "custom";
+      const artworkActive = (mode === "artwork" || stageNeedsArt) && hasValidArtwork;
 
       const imgEl = document.getElementById("wallpaper-custom-bg-img");
       const heroEl = document.getElementById("wallpaper-artwork-hero");
