@@ -1,0 +1,125 @@
+:root {
+  --bg-color: #0b0813;
+  --code-font: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, "Cascadia Code", Consolas, "Vazirmatn", "Sahel", "Segoe UI", sans-serif;
+  --tok-keyword: #ff4fa8;
+  --tok-method: #ff9933;
+  --tok-string: #2dd4bf;
+  --tok-variable: #60a5fa;
+  --tok-number: #a78bfa;
+  --tok-comment: rgba(255, 255, 255, 0.45);
+  --tok-punct: rgba(255, 255, 255, 0.5);
+  --cursor-glow: #38e8ff;
+  --neon-glow: #38e8ff;
+  --neon-glow-alt: #ff4fa8;
+  --contrast-glow: #38e8ff;
+  --contrast-glow-alt: #ff4fa8;
+  --song-energy: 0;
+  --art-scrim-center: 0.24;
+  --art-scrim-edge: 0.64;
+  --art-img-brightness: 0.85;
+
+  --visualizer-offset-x: 180px;
+  --visualizer-offset-y: 0px;
+  --visualizer-scale: 0.95;
+  --visualizer-font-size: 32px;
+  --clock-offset-x: 44px;
+  --clock-offset-y: 36px;
+  --clock-size: 46px;
+  --card-offset-x: 44px;
+  --card-offset-y: 36px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  font-family: var(--code-font);
+  color: #ffffff;
+}
+
+@media (max-width: 768px), (max-height: 520px) {
+  #stage-container {
+    perspective: none !important;
+    transform: none !important;
+  }
+  #code-plane {
+    width: 100% !important;
+    max-width: 100% !important;
+    transform-style: flat !important;
+    padding: 0 12px;
+  }
+  .code-line {
+    filter: none !important;
+    white-space: normal !important;
+    font-size: 18px !important;
+    padding: 4px 8px !important;
+    margin-left: 0 !important;
+    border-left-width: 3px !important;
+  }
+  .code-line.is-active {
+    transform: none !important;
+    box-shadow: none !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+  .token-wrap {
+    flex-wrap: wrap !important;
+  }
+  #wave-canvas {
+    display: none !important;
+  }
+}
+
+#wallpaper-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#wave-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Element visibility toggles */
+#wallpaper-container.hide-track-card #track-card,
+#wallpaper-container.hide-track-art #track-art,
+#wallpaper-container.hide-track-progress .track-progress-track,
+#wallpaper-container.hide-clock-date .clock-date,
+#wallpaper-container.hide-waves #wave-canvas,
+#wallpaper-container.hide-hairline #stage-progress-hairline,
+#wallpaper-container.hide-hover-timestamps .code-line-ts,
+#wallpaper-container.hide-vignette #wallpaper-vignette,
+#wallpaper-container.hide-media-kind .track-media-kind {
+  display: none !important;
+}
+
+#wallpaper-container.is-video-hidden #stage-container,
+#wallpaper-container.is-video-hidden #interlude-indicator,
+#wallpaper-container.is-video-hidden #stage-progress-hairline,
+#wallpaper-container.is-video-hidden #wave-canvas {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#wallpaper-container.is-yield-paused,
+#wallpaper-container.is-yield-paused::before,
+#wallpaper-container.is-yield-paused::after,
+#wallpaper-container.is-yield-paused * {
+  animation-play-state: paused !important;
+}

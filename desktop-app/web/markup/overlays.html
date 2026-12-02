@@ -1,0 +1,120 @@
+<div id="setup-wizard-modal" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+  <div class="wizard-card">
+    <div class="wizard-header">
+      <div>
+        <h2 class="wizard-title" id="wiz-title">
+          Welcome to IDE Lyrics Studio
+          <span class="wizard-version-tag" id="wiz-version-tag">v1.0.0</span>
+        </h2>
+        <p class="wizard-subtitle">
+          Choose your desktop launch mode and optionally install integrations for Cider and Spotify (Spicetify).
+        </p>
+      </div>
+      <button type="button" class="drawer-close-btn" id="wiz-close-btn" title="Close" aria-label="Close setup wizard">✕</button>
+    </div>
+
+    <div class="wizard-section-label">1. Desktop Studio Mode</div>
+    <div class="wizard-mode-row" id="wiz-mode-group">
+      <button type="button" class="wizard-mode-btn is-active" data-wiz-mode="wallpaper">Live Wallpaper</button>
+      <button type="button" class="wizard-mode-btn" data-wiz-mode="app">App Window</button>
+      <button type="button" class="wizard-mode-btn" data-wiz-mode="overlay">Mini Overlay</button>
+    </div>
+    <label class="wizard-autostart-row">
+      <input type="checkbox" id="wiz-opt-autostart" />
+      <span>Launch quietly in the System Tray when I sign in</span>
+    </label>
+
+    <div class="wizard-section-label">2. Optional Music Player Integrations</div>
+    <div class="wizard-options">
+      <label class="wizard-option" id="wiz-card-cider">
+        <input type="checkbox" id="wiz-opt-cider" />
+        <div class="wizard-option-body">
+          <div class="wizard-option-top">
+            <span class="wizard-option-name">Cider Plugin (Apple Music)</span>
+            <span class="wizard-pill-group">
+              <span class="wiz-pill is-muted" id="wiz-pill-cider">Checking...</span>
+              <button type="button" class="wiz-mini-btn" id="wiz-uninstall-cider" style="display:none;">Uninstall</button>
+            </span>
+          </div>
+          <p class="wizard-option-desc">
+            Installs the native IDE Lyrics Visualizer plugin directly into your Cider plugins directory.
+          </p>
+        </div>
+      </label>
+
+      <label class="wizard-option" id="wiz-card-spicetify">
+        <input type="checkbox" id="wiz-opt-spicetify" />
+        <div class="wizard-option-body">
+          <div class="wizard-option-top">
+            <span class="wizard-option-name">Spicetify Extension (Spotify)</span>
+            <span class="wizard-pill-group">
+              <span class="wiz-pill is-muted" id="wiz-pill-spicetify">Checking...</span>
+              <button type="button" class="wiz-mini-btn" id="wiz-uninstall-spicetify" style="display:none;">Uninstall</button>
+            </span>
+          </div>
+          <p class="wizard-option-desc">
+            Installs <code>ideLyrics.js</code> into Spicetify Extensions and runs <code>spicetify apply</code> automatically.
+          </p>
+        </div>
+      </label>
+    </div>
+
+    <div class="wizard-results" id="wiz-results" aria-live="polite"></div>
+
+    <div class="wizard-footer">
+      <button type="button" class="wizard-btn" id="wiz-skip-btn">Skip for Now</button>
+      <div class="wizard-footer-actions">
+        <button type="button" class="wizard-btn" id="wiz-refresh-btn">Re-scan</button>
+        <button type="button" class="wizard-btn wizard-btn-primary" id="wiz-apply-btn">Apply Selected Setup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="wp-command-palette" role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div class="wp-cmd-card">
+    <div class="wp-cmd-input-wrap">
+      <span class="wp-cmd-prompt">&gt;</span>
+      <input type="text" id="wp-cmd-input" placeholder="Type a command, vibe, theme, stage, backdrop..." autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="wp-cmd-list" id="wp-cmd-list" role="listbox"></div>
+    <div class="wp-cmd-footer">
+      <span>↑↓ Navigate · Enter Run · Shift+Enter Preview</span>
+      <span>Esc Close</span>
+    </div>
+  </div>
+</div>
+
+<div id="mini-overlay-bar" aria-label="Mini Overlay Controls">
+  <div class="mini-player-top" id="mini-player-drag-area" title="Drag to move floating lyrics">
+    <span class="mini-drag-grip" aria-hidden="true">⋮⋮</span>
+    <img class="mini-track-art" id="mini-track-art" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='%23ff4fa8'><rect width='24' height='24' rx='4' fill='%23191224'/><path d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z' fill='%23ff4fa8'/></svg>" alt="" />
+    <div class="mini-track-meta">
+      <div class="mini-track-title" id="mini-track-title">Nothing playing</div>
+      <div class="mini-track-artist" id="mini-track-artist">Hover to move or control playback</div>
+    </div>
+    <div class="mini-player-actions">
+      <button type="button" class="track-media-kind is-hidden" id="mini-media-kind" title="Switch Song / Video">Song</button>
+      <button type="button" class="mini-bar-btn" id="mini-open-app" title="Expand to App Window">⤢</button>
+      <button type="button" class="mini-bar-btn" id="mini-open-settings" title="Open Settings">⚙</button>
+    </div>
+  </div>
+  <div class="mini-player-controls">
+    <div class="mini-ctrl-group">
+      <button type="button" class="mini-bar-btn" id="mini-prev" title="Previous Track">⏮</button>
+      <button type="button" class="mini-bar-btn is-primary" id="mini-play-pause" title="Play / Pause">⏯</button>
+      <button type="button" class="mini-bar-btn" id="mini-next" title="Next Track">⏭</button>
+    </div>
+    <span class="mini-ctrl-divider" aria-hidden="true"></span>
+    <div class="mini-ctrl-group">
+      <button type="button" class="mini-bar-btn" id="mini-snap-left" title="Snap Left">←</button>
+      <button type="button" class="mini-bar-btn" id="mini-snap-center" title="Snap Bottom-Center">⊥</button>
+      <button type="button" class="mini-bar-btn is-active" id="mini-snap-right" title="Snap Right">→</button>
+    </div>
+    <span class="mini-ctrl-divider" aria-hidden="true"></span>
+    <button type="button" class="mini-bar-btn is-active" id="mini-toggle-layer" title="Pinned above windows">📌 Top</button>
+    <button type="button" class="mini-bar-btn is-active" id="mini-toggle-card" title="Toggle compact song card under lyrics">🎵 Card</button>
+    <button type="button" class="mini-bar-btn" id="mini-toggle-pure" title="Hide hover controls for pure lyrics only">✨ Pure</button>
+    <button type="button" class="mini-bar-btn" id="mini-toggle-contrast" title="Cycle lyric contrast (Standard / Crisp / High / Pill)">◐ Contrast</button>
+  </div>
+</div>

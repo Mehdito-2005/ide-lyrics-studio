@@ -1,0 +1,948 @@
+<div id="wallpaper-container">
+  <div id="wallpaper-custom-bg" aria-hidden="true">
+    <img id="wallpaper-custom-bg-img" alt="" />
+    <img id="wallpaper-artwork-hero" alt="" />
+    <video id="wallpaper-custom-bg-video" autoplay loop muted playsinline></video>
+    <div class="custom-bg-scrim" aria-hidden="true"></div>
+  </div>
+  <canvas id="wave-canvas"></canvas>
+
+  <div id="stage-container" title="Drag to move lyrics">
+    <div id="code-plane"></div>
+    <div id="interlude-indicator" class="interlude-indicator" aria-hidden="true">
+      <span class="interlude-label"></span>
+      <div class="interlude-track"><div class="interlude-fill"></div></div>
+    </div>
+    <div id="kinetic-word-stage" aria-live="polite" aria-hidden="true"></div>
+    <div id="lockscreen-card" aria-hidden="true">
+      <div class="lockscreen-backdrop-dim"></div>
+      <div class="lockscreen-content">
+        <img id="lockscreen-art" class="lockscreen-art" alt="" />
+        <div class="lockscreen-pill">
+          <div class="lockscreen-meta">
+            <div id="lockscreen-title" class="lockscreen-title">No Track Playing</div>
+            <div id="lockscreen-artist" class="lockscreen-artist">IDE Lyrics Studio</div>
+          </div>
+          <div class="lockscreen-transport">
+            <button type="button" class="lockscreen-btn" id="lockscreen-prev-btn" title="Previous Track">&#x23EE;</button>
+            <button type="button" class="lockscreen-btn lockscreen-play-btn" id="lockscreen-play-btn" title="Play / Pause (Space)">&#x23EF;</button>
+            <button type="button" class="lockscreen-btn" id="lockscreen-next-btn" title="Next Track">&#x23ED;</button>
+          </div>
+          <div class="lockscreen-progress-track" aria-hidden="true">
+            <div class="lockscreen-progress-fill" id="lockscreen-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lockscreen-hint">
+        <kbd class="lockscreen-kbd">Click backdrop</kbd>
+        <kbd class="lockscreen-kbd">Esc</kbd>
+        <kbd class="lockscreen-kbd">Ctrl+Alt+S</kbd>
+        <span>to unlock</span>
+      </div>
+    </div>
+    <div id="wp-idle-pill" aria-live="polite">
+      <span class="wp-idle-dot" aria-hidden="true"></span>
+      <span>Waiting for playback · Press S for Settings</span>
+      <button type="button" class="wp-idle-demo-btn" id="btn-idle-play-demo">Play Demo</button>
+    </div>
+  </div>
+  <div id="wallpaper-vignette" aria-hidden="true"></div>
+  <div id="edit-frame-guide" class="edit-frame-guide" aria-hidden="true">
+    <span class="edit-frame-guide-label"></span>
+  </div>
+  <div id="wp-sync-hud" class="wp-sync-hud" aria-hidden="true"></div>
+  <div id="stage-progress-hairline" aria-hidden="true"></div>
+
+  <div id="clock-hud" title="Drag to move clock">
+    <div class="clock-time" id="clock-time">12:00</div>
+    <div class="clock-date" id="clock-date">WEDNESDAY, NOVEMBER 5</div>
+  </div>
+
+  <div id="track-card" title="Drag to move track card">
+    <img class="track-art" id="track-art" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='%23ff4fa8'><rect width='24' height='24' rx='4' fill='%23191224'/><path d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z' fill='%23ff4fa8'/></svg>" alt="" />
+    <div class="track-info">
+      <div class="track-meta-row">
+        <div class="track-status-badge">
+          <span class="track-status-dot" id="track-status-dot"></span>
+          <span id="track-status-text">Now Playing</span>
+        </div>
+        <button type="button" class="track-media-kind is-hidden" id="track-media-kind" title="Detected media type (click to switch Song / Video)">Song</button>
+        <span class="track-time" id="track-time">0:00 / 0:00</span>
+      </div>
+      <div class="track-title" id="track-title">No media playing</div>
+      <div class="track-artist" id="track-artist">Play music in any app</div>
+    </div>
+    <div class="audio-indicator">
+      <div class="audio-bar"></div>
+      <div class="audio-bar"></div>
+      <div class="audio-bar"></div>
+    </div>
+    <div class="track-progress-track" aria-hidden="true">
+      <div class="track-progress-fill" id="track-progress-fill"></div>
+    </div>
+  </div>
+
+  <div id="desktop-toast">
+    <span>Drag elements to move · Press <b>S</b> for settings</span>
+  </div>
+
+  <button type="button" id="gear-btn" title="Settings (S)" aria-label="Open settings">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+      <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+    </svg>
+  </button>
+
+  <div id="settings-drawer" data-active-scope="app">
+    <div class="drawer-header">
+      <span class="drawer-title" id="drawer-title">Wallpaper Controls</span>
+      <button type="button" class="drawer-close-btn" id="close-drawer-btn" title="Close" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="drawer-sticky-nav">
+      <div class="settings-scope-bar" id="settings-scope-bar" role="group" aria-label="Settings mode scope">
+        <button type="button" class="scope-pill is-active" data-settings-scope="app" aria-pressed="true" title="Settings for App Window mode">App</button>
+        <button type="button" class="scope-pill" data-settings-scope="wallpaper" aria-pressed="false" title="Settings for Live Wallpaper mode">Wallpaper</button>
+        <button type="button" class="scope-pill" data-settings-scope="overlay" aria-pressed="false" title="Settings for floating Mini Overlay">Mini Overlay</button>
+        <button type="button" class="scope-pill" data-settings-scope="all" aria-pressed="false" title="Show every setting across all modes">All</button>
+      </div>
+
+      <div class="settings-scope-banner" id="settings-scope-banner">
+        <span id="settings-scope-desc">App Window + shared settings</span>
+        <span class="scope-live-pill" id="settings-scope-live-pill" style="display:none;">Active</span>
+        <button type="button" class="drawer-btn scope-switch-btn" id="btn-scope-activate-mode" style="display:none;">Switch</button>
+      </div>
+
+      <div class="drawer-tabs" id="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab is-active" data-tab="look" role="tab" aria-selected="true">Look</button>
+        <button type="button" class="drawer-tab" data-tab="lyrics" role="tab" aria-selected="false">Lyrics</button>
+        <button type="button" class="drawer-tab" data-tab="layout" role="tab" aria-selected="false">Layout</button>
+        <button type="button" class="drawer-tab" data-tab="studio" role="tab" aria-selected="false">Studio</button>
+      </div>
+
+      <div class="drawer-search-wrap">
+        <input type="text" class="drawer-input drawer-search-input" id="drawer-search-input" placeholder="Search settings..." aria-label="Search settings" />
+        <button type="button" class="drawer-search-clear" id="drawer-search-clear" title="Clear search" aria-label="Clear search">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-status-card">
+      <span class="track-status-dot" id="api-status-dot"></span>
+      <span id="api-status-label" style="font-weight:600;">Waiting for media...</span>
+    </div>
+    <div class="drawer-search-empty" id="drawer-search-empty">No matching settings</div>
+
+    <div class="drawer-tab-panel is-active" data-tab-panel="look">
+      <div class="drawer-card" id="row-desktop-app-mode" data-scope="all" style="display: none;">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Display Mode</span>
+          <span class="scope-tag scope-tag--shared">Global</span>
+        </div>
+        <div class="drawer-btn-group" id="group-desktop-app-mode">
+          <button type="button" class="drawer-btn is-active" data-appmode="app" title="Standard resizable window">Window</button>
+          <button type="button" class="drawer-btn" data-appmode="wallpaper" title="Pin behind desktop icons">Wallpaper</button>
+          <button type="button" class="drawer-btn" data-appmode="overlay" title="Transparent floating lyrics over your wallpaper">Mini Overlay</button>
+        </div>
+        <button type="button" class="drawer-btn" id="btn-open-setup-wizard" style="width:100%;">Setup Wizard &amp; Integrations...</button>
+      </div>
+
+      <div class="drawer-card" id="card-mini-overlay-settings" data-scope="overlay">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Mini Overlay</span>
+          <span class="scope-tag scope-tag--overlay">Mini Overlay</span>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Position</span></div>
+          <div class="drawer-btn-group" id="group-overlay-side">
+            <button type="button" class="drawer-btn" data-ovside="left">Left</button>
+            <button type="button" class="drawer-btn" data-ovside="center">Bottom</button>
+            <button type="button" class="drawer-btn is-active" data-ovside="right">Right</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Layer</span></div>
+          <div class="drawer-btn-group" id="group-overlay-layer">
+            <button type="button" class="drawer-btn is-active" data-ovlayer="top" title="Stay above all windows">Pin on Top</button>
+            <button type="button" class="drawer-btn" data-ovlayer="bottom" title="Sit on your desktop over your wallpaper">Over Wallpaper</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Song Card</span></div>
+          <div class="drawer-btn-group" id="group-mini-song-card">
+            <button type="button" class="drawer-btn is-active" data-minicard="on" title="Show compact track card under floating lyrics">Under Lyrics</button>
+            <button type="button" class="drawer-btn" data-minicard="off" title="Hide track card in Mini Overlay">Hide Card</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Controls Bar</span></div>
+          <div class="drawer-btn-group" id="group-mini-lyrics-only">
+            <button type="button" class="drawer-btn is-active" data-minilyricsonly="off" title="Show mini playback dock when hovering the overlay">Show Hover Bar</button>
+            <button type="button" class="drawer-btn" data-minilyricsonly="on" title="Only lyrics visible (hide hover control bar)">Lyrics Only</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-overlay-ghost">
+          <div class="drawer-label-row"><span>Mouse Interaction</span></div>
+          <div class="drawer-btn-group" id="group-overlay-ghost">
+            <button type="button" class="drawer-btn is-active" data-ovghost="off" title="Normal interactive hover controls">Interactive</button>
+            <button type="button" class="drawer-btn" data-ovghost="on" title="Pass clicks straight through to desktop and windows">Click-Through</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-overlay-opacity">
+          <div class="drawer-label-row"><span>Overlay Opacity</span></div>
+          <div class="drawer-btn-group" id="group-overlay-opacity">
+            <button type="button" class="drawer-btn is-active" data-ovopacity="1.0">100%</button>
+            <button type="button" class="drawer-btn" data-ovopacity="0.85">85%</button>
+            <button type="button" class="drawer-btn" data-ovopacity="0.7">70%</button>
+            <button type="button" class="drawer-btn" data-ovopacity="0.5">50%</button>
+            <button type="button" class="drawer-btn" data-ovopacity="0.35">35%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-card" id="card-wallpaper-settings" data-scope="app wallpaper">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Wallpaper Mode</span>
+          <span class="scope-tag scope-tag--shared">App / Wallpaper</span>
+        </div>
+        <div class="drawer-row" id="row-auto-yield-mode">
+          <div class="drawer-label-row"><span>Auto-Pause When Hidden</span></div>
+          <div class="drawer-btn-group" id="group-auto-yield-mode">
+            <button type="button" class="drawer-btn is-active" data-yield="auto" title="Pause rendering and custom videos when a fullscreen app covers your display">Fullscreen</button>
+            <button type="button" class="drawer-btn" data-yield="maximized" title="Pause rendering and custom videos when another app is fullscreen or maximized">Maximized</button>
+            <button type="button" class="drawer-btn" data-yield="focused" title="Pause rendering and custom videos whenever any other app window is open/focused">Any App</button>
+            <button type="button" class="drawer-btn" data-yield="battery_only" title="Only pause when running on Battery Saver / Low Power">Battery</button>
+            <button type="button" class="drawer-btn" data-yield="off" title="Keep rendering continuously">Never</button>
+          </div>
+        </div>
+        <div class="drawer-hint" id="hint-wallpaper-yield">Pauses rendering &amp; custom videos when fullscreen, maximized, or any other app is open. Right-click the tray icon to switch modes anytime.</div>
+      </div>
+
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Stage &amp; Style</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row" id="row-immersive-mode" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Stage Layout</span>
+            <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+          </div>
+          <div class="drawer-btn-group" id="group-immersive-mode">
+            <button type="button" class="drawer-btn is-active" data-immersive="off" data-layout="classic" title="Classic corner card &amp; tilted 3D stage">Classic Stage</button>
+            <button type="button" class="drawer-btn" data-immersive="on" data-layout="immersive" title="Large centered album cover above title &amp; lyrics (I)">Immersive Album</button>
+            <button type="button" class="drawer-btn" data-immersive="kinetic" data-layout="kinetic" title="Punchy centered 3D phrase stage with lockscreen clock (K / Shift+G)">Kinetic 3D</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-kinetic-pacing" data-scope="app wallpaper">
+          <div class="drawer-label-row"><span>Kinetic Pacing</span></div>
+          <div class="drawer-btn-group" id="group-kinetic-mode">
+            <button type="button" class="drawer-btn is-active" data-kmode="phrase" title="Group 2-4 words into natural phrases">Phrase</button>
+            <button type="button" class="drawer-btn" data-kmode="line" title="Show each full line cleanly">Line</button>
+          </div>
+          <div class="drawer-label-row" style="margin-top:6px;"><span>Kinetic Speed</span></div>
+          <div class="drawer-btn-group" id="group-kinetic-speed">
+            <button type="button" class="drawer-btn" data-kspeed="chill">Chill</button>
+            <button type="button" class="drawer-btn is-active" data-kspeed="normal">Normal</button>
+            <button type="button" class="drawer-btn" data-kspeed="snappy">Snappy</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-neon-border" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Neon Edge Glow</span>
+            <span class="drawer-badge" id="badge-neon-border">Off</span>
+          </div>
+          <div class="drawer-btn-group" id="group-neon-border">
+            <button type="button" class="drawer-btn is-active" data-neonborder="off">Off</button>
+            <button type="button" class="drawer-btn" data-neonborder="subtle">Subtle</button>
+            <button type="button" class="drawer-btn" data-neonborder="vibrant">Vibrant</button>
+          </div>
+          <div class="neon-subcontrols is-muted" id="neon-subcontrols">
+            <div class="drawer-label-row" style="margin-top:8px;"><span>Glow Style</span></div>
+            <div class="drawer-btn-group" id="group-neon-style" style="flex-wrap:wrap;gap:4px;">
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="steady"><span class="neon-style-glyph" data-glyph="steady"></span><span>Static</span></button>
+              <button type="button" class="drawer-btn neon-style-btn is-active" data-neonstyle="breathe"><span class="neon-style-glyph" data-glyph="breathe"></span><span>Breathing</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="orbit"><span class="neon-style-glyph" data-glyph="orbit"></span><span>Orbit</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="dual-orbit"><span class="neon-style-glyph" data-glyph="dual-orbit"></span><span>Twin Orbit</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="pulse"><span class="neon-style-glyph" data-glyph="pulse"></span><span>Beat Pulse</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="sweep"><span class="neon-style-glyph" data-glyph="sweep"></span><span>Wave Sweep</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="corners"><span class="neon-style-glyph" data-glyph="corners"></span><span>Corners</span></button>
+              <button type="button" class="drawer-btn neon-style-btn" data-neonstyle="prism"><span class="neon-style-glyph" data-glyph="prism"></span><span>Prism</span></button>
+            </div>
+            <div class="drawer-label-row" style="margin-top:8px;"><span>Glow Color</span></div>
+            <div class="drawer-btn-group" id="group-neon-color-mode">
+              <button type="button" class="drawer-btn neon-color-btn is-active" data-neoncolor="contrast"><span class="neon-color-swatch" data-swatch="contrast"></span><span>Contrast</span></button>
+              <button type="button" class="drawer-btn neon-color-btn" data-neoncolor="theme"><span class="neon-color-swatch" data-swatch="theme"></span><span>Theme</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Display Style</span></div>
+          <div class="drawer-btn-group" id="group-ide-mode">
+            <button type="button" class="drawer-btn is-active" data-idemode="on" title="IDE syntax tokens &amp; code layout">IDE Code</button>
+            <button type="button" class="drawer-btn" data-idemode="off" title="Clean minimal lyrics without IDE styling">Clean Lyrics</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-code-syntax">
+          <div class="drawer-label-row"><span>Code Syntax</span></div>
+          <div class="drawer-btn-group" id="group-code-syntax" style="flex-wrap:wrap;">
+            <button type="button" class="drawer-btn is-active" data-syntax="ide" title="Full mix of OOP classes, loops, functions &amp; dicts">Full IDE</button>
+            <button type="button" class="drawer-btn" data-syntax="oop" title="Classes, constructors, inheritance, self/this &amp; @property">OOP</button>
+            <button type="button" class="drawer-btn" data-syntax="loops" title="for, while, do...while, functions &amp; async/await">Loops &amp; Fn</button>
+            <button type="button" class="drawer-btn" data-syntax="python" title="Python classes, def, for/while loops &amp; lists">Python</button>
+            <button type="button" class="drawer-btn" data-syntax="javascript" title="JS/TS classes, loops, arrow functions &amp; arrays">JS / TS</button>
+            <button type="button" class="drawer-btn" data-syntax="dict" title="JSON / dictionary key-value pairs">Dict</button>
+            <button type="button" class="drawer-btn" data-syntax="chain" title="Fluent OOP .method() chaining">Chain .</button>
+            <button type="button" class="drawer-btn" data-syntax="classic" title="Clean colored words only">Classic</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Appearance</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Theme</span></div>
+          <div class="drawer-btn-group" id="group-theme" style="flex-wrap:wrap;">
+            <button type="button" class="drawer-btn is-active" data-theme="default">Default</button>
+            <button type="button" class="drawer-btn" data-theme="matrix">Matrix</button>
+            <button type="button" class="drawer-btn" data-theme="cyber">Cyber</button>
+            <button type="button" class="drawer-btn" data-theme="monokai">Monokai</button>
+            <button type="button" class="drawer-btn" data-theme="tokyoNight">Tokyo Night</button>
+            <button type="button" class="drawer-btn" data-theme="dracula">Dracula</button>
+            <button type="button" class="drawer-btn" data-theme="nord">Nord</button>
+            <button type="button" class="drawer-btn" data-theme="catppuccin">Catppuccin</button>
+            <button type="button" class="drawer-btn" data-theme="synthwave">Synthwave</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-lyric-contrast" data-scope="all">
+          <div class="drawer-label-row"><span>Lyric Contrast</span></div>
+          <div class="drawer-btn-group" id="group-lyric-contrast">
+            <button type="button" class="drawer-btn is-active" data-contrast="standard" title="Balanced subtle glow">Standard</button>
+            <button type="button" class="drawer-btn" data-contrast="crisp" title="Stronger dark drop shadow for busy backgrounds">Crisp</button>
+            <button type="button" class="drawer-btn" data-contrast="high" title="Bold dark outline &amp; high-contrast lyrics">High</button>
+            <button type="button" class="drawer-btn" data-contrast="pill" title="Translucent dark glass pill behind lyrics">Pill</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-backdrop-mode" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Backdrop</span>
+            <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+          </div>
+          <div class="drawer-btn-group" id="group-backdrop-mode">
+            <button type="button" class="drawer-btn is-active" data-backdrop="ambient">Waves</button>
+            <button type="button" class="drawer-btn" data-backdrop="simple">Simple</button>
+            <button type="button" class="drawer-btn" data-backdrop="artwork" title="Blurred current track album art">Album</button>
+            <button type="button" class="drawer-btn" data-backdrop="custom">Custom</button>
+            <button type="button" class="drawer-btn" data-backdrop="vignette">Vignette</button>
+            <button type="button" class="drawer-btn" data-backdrop="black">Black</button>
+            <button type="button" class="drawer-btn" data-backdrop="green">Green</button>
+            <button type="button" class="drawer-btn" data-backdrop="blue">Blue</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-custom-bg-controls" data-scope="app wallpaper" style="display:none;">
+          <div class="custom-bg-dropzone" id="custom-bg-dropzone" title="Drop an image or video, or click to browse">
+            <span>Drop image or video, or click to browse</span>
+            <span class="custom-bg-dropzone-status" id="custom-bg-status">No file selected</span>
+          </div>
+          <div class="drawer-hint" id="custom-bg-session-hint" style="display:none;margin-bottom:4px;">Large files stay linked for this session only.</div>
+          <div class="drawer-btn-group" style="margin-bottom:6px;">
+            <button type="button" class="drawer-btn" id="btn-upload-custom-bg">Choose File</button>
+            <button type="button" class="drawer-btn" id="btn-clear-custom-bg">Clear</button>
+            <input type="file" id="input-custom-bg-file" accept="image/*,video/*" style="display:none;" />
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" class="drawer-input" id="input-custom-bg-url" placeholder="Paste image or video URL..." />
+            <button type="button" class="drawer-btn" id="btn-apply-custom-bg-url" style="flex:0 0 auto;">Apply</button>
+          </div>
+          <div class="drawer-label-row">
+            <span>Brightness</span>
+            <span class="drawer-badge" id="badge-custom-bg-opacity">60%</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-custom-bg-opacity" min="0.15" max="1" step="0.05" value="0.6" />
+          <div class="drawer-label-row" style="margin-top:6px;">
+            <span>Blur</span>
+            <span class="drawer-badge" id="badge-custom-bg-blur">0px</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-custom-bg-blur" min="0" max="16" step="1" value="0" />
+        </div>
+        <div class="drawer-row" id="row-artwork-bg-controls" data-scope="app wallpaper" style="display:none;">
+          <div class="drawer-label-row">
+            <span>Brightness</span>
+            <span class="drawer-badge" id="badge-artwork-bg-opacity">82%</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-artwork-bg-opacity" min="0.20" max="1" step="0.05" value="0.82" />
+          <div class="drawer-label-row" style="margin-top:6px;">
+            <span>Hero Blur</span>
+            <span class="drawer-badge" id="badge-artwork-bg-blur">0px</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-artwork-bg-blur" min="0" max="48" step="2" value="0" />
+        </div>
+      </div>
+
+      <details class="drawer-accordion" data-scope="app wallpaper">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Vibe Presets</span>
+          </span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row" id="row-vibe-presets">
+            <div class="vibe-preset-grid" id="group-vibe-presets">
+              <button type="button" class="drawer-btn vibe-preset-btn" data-vibe="cyberpunk-neon" title="Cyber theme, ambient waves, bold 3D tilt, glow">
+                <span class="vibe-preset-main"><span class="vibe-preset-swatch" style="color: #00f0ff; background: linear-gradient(135deg, #00f0ff 0 50%, #ff007f 50% 100%);"></span><span class="vibe-preset-label">Cyberpunk Neon</span></span>
+                <span class="vibe-preset-meta">Classic</span>
+              </button>
+              <button type="button" class="drawer-btn vibe-preset-btn" data-vibe="minimal-studio" title="Monokai theme, simple backdrop, flat angle, no particles">
+                <span class="vibe-preset-main"><span class="vibe-preset-swatch" style="color: #a6e22e; background: linear-gradient(135deg, #a6e22e 0 50%, #66d9ef 50% 100%);"></span><span class="vibe-preset-label">Minimal Studio</span></span>
+                <span class="vibe-preset-meta">Flat</span>
+              </button>
+              <button type="button" class="drawer-btn vibe-preset-btn" data-vibe="lofi-typewriter" title="Song theme, live typewriter, limited drift, soft vignette">
+                <span class="vibe-preset-main"><span class="vibe-preset-swatch" style="color: #ff9933; background: linear-gradient(135deg, #ff9933 0 50%, #2dd4bf 50% 100%);"></span><span class="vibe-preset-label">Lo-Fi Typewriter</span></span>
+                <span class="vibe-preset-meta">Typewriter</span>
+              </button>
+              <button type="button" class="drawer-btn vibe-preset-btn" data-vibe="cinematic-clean" title="Song theme, highlight reveal, deep vignette, cinematic glow">
+                <span class="vibe-preset-main"><span class="vibe-preset-swatch" style="color: #ff4fa8; background: linear-gradient(135deg, #ff4fa8 0 50%, #a78bfa 50% 100%);"></span><span class="vibe-preset-label">Cinematic Clean</span></span>
+                <span class="vibe-preset-meta">Vignette</span>
+              </button>
+              <button type="button" class="drawer-btn vibe-preset-btn" data-vibe="kinetic-neon" title="Kinetic 3D phrase stage, album backdrop, vibrant neon screen border">
+                <span class="vibe-preset-main"><span class="vibe-preset-swatch" style="color: #ff2a85; background: linear-gradient(135deg, #ff2a85 0 50%, #38e8ff 50% 100%);"></span><span class="vibe-preset-label">Kinetic Neon</span></span>
+                <span class="vibe-preset-meta">Kinetic · Neon</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Typography &amp; Motion</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Font Family</span></div>
+            <div class="drawer-btn-group" id="group-font-family">
+              <button type="button" class="drawer-btn is-active" data-font="mono">Mono</button>
+              <button type="button" class="drawer-btn" data-font="sans">Sans</button>
+              <button type="button" class="drawer-btn" data-font="serif">Serif</button>
+              <button type="button" class="drawer-btn" data-font="rounded">Rounded</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Reveal Style</span></div>
+            <div class="drawer-btn-group" id="group-reveal-mode">
+              <button type="button" class="drawer-btn is-active" data-reveal="highlight" title="Highlight each word as it plays">Highlight</button>
+              <button type="button" class="drawer-btn" data-reveal="typewriter" title="Type lyrics character by character">Typewriter</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Vertical Flow</span></div>
+            <div class="drawer-btn-group" id="group-vertical-flow">
+              <button type="button" class="drawer-btn is-active" data-vflow="centered" title="Keep active line centered">Centered</button>
+              <button type="button" class="drawer-btn" data-vflow="clamped" title="Allow subtle vertical drift">Limited Drift</button>
+            </div>
+          </div>
+          <div class="drawer-row" id="row-word-beat-bounce">
+            <div class="drawer-label-row"><span>Word Beat Bounce</span></div>
+            <div class="drawer-btn-group" id="group-word-beat-bounce">
+              <button type="button" class="drawer-btn is-active" data-beatbounce="off">Off</button>
+              <button type="button" class="drawer-btn" data-beatbounce="on">On</button>
+            </div>
+          </div>
+          <div class="drawer-row" id="row-idle-mode">
+            <div class="drawer-label-row">
+              <span>Idle / Lock Screen</span>
+              <button type="button" class="drawer-btn" id="btn-trigger-lockscreen" style="flex:0 0 auto; padding:3px 9px; font-size:10px;">Lock Now</button>
+            </div>
+            <div class="drawer-btn-group" id="group-idle-mode">
+              <button type="button" class="drawer-btn is-active" data-idlemode="off">Off</button>
+              <button type="button" class="drawer-btn" data-idlemode="lock">Lockscreen</button>
+              <button type="button" class="drawer-btn" data-idlemode="screensaver">Screensaver</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="app wallpaper">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Visualizer &amp; Glow</span>
+          </span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row" id="row-wave-style">
+            <div class="drawer-label-row"><span>Visualizer Style</span></div>
+            <div class="drawer-btn-group" id="group-wave-style">
+              <button type="button" class="drawer-btn is-active" data-wavestyle="waves">Waves</button>
+              <button type="button" class="drawer-btn" data-wavestyle="bars">Spectrum</button>
+              <button type="button" class="drawer-btn" data-wavestyle="halo">Halo</button>
+            </div>
+          </div>
+          <div class="drawer-row" id="row-cinematic-fx">
+            <div class="drawer-label-row"><span>Particles &amp; Glow</span></div>
+            <div class="drawer-btn-group" id="group-cinematic-fx">
+              <button type="button" class="drawer-btn is-active" data-cinematic="on">On</button>
+              <button type="button" class="drawer-btn" data-cinematic="off">Off</button>
+            </div>
+          </div>
+          <div class="drawer-row" id="row-ken-burns">
+            <div class="drawer-label-row"><span>Ambient Ken Burns</span></div>
+            <div class="drawer-btn-group" id="group-ken-burns">
+              <button type="button" class="drawer-btn is-active" data-kenburns="on">On</button>
+              <button type="button" class="drawer-btn" data-kenburns="off">Off</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="drawer-tab-panel" data-tab-panel="lyrics">
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Search &amp; Sync</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row" style="flex-direction:column; gap:8px;">
+          <input type="text" class="drawer-input" id="input-search-song" placeholder="Song title..." />
+          <input type="text" class="drawer-input" id="input-search-artist" placeholder="Artist (optional)..." />
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="drawer-btn drawer-btn-primary" id="btn-fetch-search" style="flex:1;">Search &amp; Play</button>
+            <button type="button" class="drawer-btn" id="btn-cycle-demo" style="flex:1;">Demo Track</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row">
+            <span id="label-sync-offset">Sync Offset</span>
+            <span class="drawer-badge" id="badge-sync-offset">0ms</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-sync-offset" min="-3000" max="3000" step="25" value="0" />
+          <div class="drawer-btn-group" style="margin-top:6px;">
+            <button type="button" class="drawer-btn" id="btn-sync-nudge-back">-50ms</button>
+            <button type="button" class="drawer-btn" id="btn-sync-nudge-reset">Reset</button>
+            <button type="button" class="drawer-btn" id="btn-sync-nudge-fwd">+50ms</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="drawer-accordion" open data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Formatting &amp; Vocals</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Text Direction</span></div>
+            <div class="drawer-btn-group" id="group-dir">
+              <button type="button" class="drawer-btn is-active" data-dir="auto">Auto</button>
+              <button type="button" class="drawer-btn" data-dir="ltr">LTR</button>
+              <button type="button" class="drawer-btn" data-dir="rtl" title="Right-to-left (Persian / Arabic)">RTL</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Annotations</span></div>
+            <div class="drawer-btn-group" id="group-annotation">
+              <button type="button" class="drawer-btn" data-amode="off">Off</button>
+              <button type="button" class="drawer-btn" data-amode="roman">Roman</button>
+              <button type="button" class="drawer-btn" data-amode="trans">Trans</button>
+              <button type="button" class="drawer-btn is-active" data-amode="both">Both</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Active Line Only</span></div>
+            <div class="drawer-btn-group" id="group-active-line-only">
+              <button type="button" class="drawer-btn" data-activelive="on">On</button>
+              <button type="button" class="drawer-btn is-active" data-activelive="off">Off</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Adlibs</span></div>
+            <div class="drawer-btn-group" id="group-adlib-mode">
+              <button type="button" class="drawer-btn is-active" data-adlib="separate">Separate</button>
+              <button type="button" class="drawer-btn" data-adlib="hide">Hide</button>
+              <button type="button" class="drawer-btn" data-adlib="inline">Inline</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Background Vocals</span></div>
+            <div class="drawer-btn-group" id="group-bg-vocals">
+              <button type="button" class="drawer-btn is-active" data-bgvocals="on">On</button>
+              <button type="button" class="drawer-btn" data-bgvocals="off">Off</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Instrumental &amp; Silence Breaks</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Silence Progress Bar</span></div>
+            <div class="drawer-btn-group" id="group-show-interlude">
+              <button type="button" class="drawer-btn is-active" data-interlude="on">Show</button>
+              <button type="button" class="drawer-btn" data-interlude="off">Hide</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Silence Wait Time</span>
+              <span class="drawer-badge" id="badge-interlude-threshold">3.5s</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-interlude-threshold" min="1.0" max="15.0" step="0.5" value="3.5" />
+            <div class="drawer-hint">Shows break bar when silence before lyrics exceeds this duration.</div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Countdown Timer Text</span></div>
+            <div class="drawer-btn-group" id="group-interlude-timer">
+              <button type="button" class="drawer-btn" data-itimer="on">On</button>
+              <button type="button" class="drawer-btn is-active" data-itimer="off">Off</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Media Detection (Song vs. Video)</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Normal Video Behavior</span></div>
+            <div class="drawer-btn-group" id="group-video-behavior">
+              <button type="button" class="drawer-btn is-active" data-vbeh="hide" title="Hide lyrics stage when watching a normal video">Hide Lyrics</button>
+              <button type="button" class="drawer-btn" data-vbeh="info" title="Show video title &amp; channel in stage">Show Info</button>
+              <button type="button" class="drawer-btn" data-vbeh="lyrics" title="Still search LRCLIB for normal videos">Try Lyrics</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Current Media Type</span>
+              <span class="drawer-badge" id="badge-detected-media-kind">Auto</span>
+            </div>
+            <div class="drawer-btn-group" id="group-media-kind-override">
+              <button type="button" class="drawer-btn is-active" data-mkind="auto">Auto</button>
+              <button type="button" class="drawer-btn" data-mkind="song">Song</button>
+              <button type="button" class="drawer-btn" data-mkind="video">Video</button>
+            </div>
+            <div class="drawer-hint">Auto-detects songs vs. normal videos (YouTube, Twitch, VLC). Click Video/Song on the card or here to override.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Cider Connection</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>API Token</span></div>
+            <input type="text" class="drawer-input" id="input-cider-token" placeholder="Optional Cider token..." value="" />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="drawer-tab-panel" data-tab-panel="layout">
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Lyrics Stage</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Preset Position</span>
+            <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+          </div>
+          <div class="drawer-btn-group" id="group-code-preset">
+            <button type="button" class="drawer-btn is-active" data-preset="right" title="Clear left desktop icons">Right</button>
+            <button type="button" class="drawer-btn" data-preset="center">Center</button>
+            <button type="button" class="drawer-btn" data-preset="left">Left</button>
+            <button type="button" class="drawer-btn" data-preset="top">Top</button>
+          </div>
+        </div>
+        <div class="drawer-row" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Offset X</span>
+            <span class="drawer-badge" id="badge-code-x">180px</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-code-x" min="-800" max="800" step="10" value="180" />
+        </div>
+        <div class="drawer-row" data-scope="app wallpaper">
+          <div class="drawer-label-row">
+            <span>Offset Y</span>
+            <span class="drawer-badge" id="badge-code-y">0px</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-code-y" min="-500" max="500" step="10" value="0" />
+        </div>
+        <div class="drawer-row" data-scope="all">
+          <div class="drawer-label-row">
+            <span>Scale</span>
+            <span class="drawer-badge" id="badge-code-scale">0.95x</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-code-scale" min="0.5" max="1.5" step="0.05" value="0.95" />
+        </div>
+        <div class="drawer-row" data-scope="all">
+          <div class="drawer-label-row">
+            <span>Font Size</span>
+            <span class="drawer-badge" id="badge-code-font">32px</span>
+          </div>
+          <input type="range" class="drawer-slider" id="slider-code-font" min="20" max="60" step="1" value="32" />
+        </div>
+      </div>
+
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Visible Elements</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-toggle-grid" id="group-visible-elements">
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showClock" data-scope="app wallpaper">Clock HUD</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showClockDate" data-scope="app wallpaper">Clock Date</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showTrackCard" data-scope="app wallpaper">Track Card</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showTrackArt" data-scope="app wallpaper">Album Art</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showTrackProgress" data-scope="app wallpaper">Track Progress</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showWaves" data-scope="app wallpaper">Audio Waves</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showProgressHairline" data-scope="app wallpaper">Bottom Hairline</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showLineNumbers" data-scope="all">Line Numbers</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showHoverTimestamps" data-scope="all">Hover Time</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showVignette" data-scope="app wallpaper">Vignette</button>
+            <button type="button" class="drawer-toggle-pill is-active" data-el="showMediaKindBadge" data-scope="all">Media Type Tag</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="drawer-accordion" data-scope="app wallpaper">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Clock</span>
+          </span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Position</span></div>
+            <div class="drawer-btn-group" id="group-clock-preset">
+              <button type="button" class="drawer-btn is-active" data-cpreset="top-right" title="Clear left desktop icons">Top-Right</button>
+              <button type="button" class="drawer-btn" data-cpreset="top-left">Top-Left</button>
+              <button type="button" class="drawer-btn" data-cpreset="top-center">Top-Center</button>
+              <button type="button" class="drawer-btn" data-cpreset="bottom-right">Bottom-Right</button>
+              <button type="button" class="drawer-btn" data-cpreset="off">Hidden</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Format</span></div>
+            <div class="drawer-btn-group" id="group-clock-format">
+              <button type="button" class="drawer-btn is-active" data-clock24="12">12h</button>
+              <button type="button" class="drawer-btn" data-clock24="24">24h</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Size</span>
+              <span class="drawer-badge" id="badge-clock-size">46px</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-clock-size" min="24" max="72" step="2" value="46" />
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="app wallpaper">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Interaction &amp; Camera</span>
+          </span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Drag to Reposition</span></div>
+            <div class="drawer-btn-group" id="group-allow-drag">
+              <button type="button" class="drawer-btn is-active" data-drag="off" title="Lock element positions">Locked</button>
+              <button type="button" class="drawer-btn" data-drag="on" title="Drag clock, card, and lyrics">Unlocked</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Tracking Style</span></div>
+            <div class="drawer-btn-group" id="group-tracking-mode">
+              <button type="button" class="drawer-btn is-active" data-tmode="stable" title="Centered line focus">Stable</button>
+              <button type="button" class="drawer-btn" data-tmode="live" title="Follow active word">Real-Time</button>
+              <button type="button" class="drawer-btn" data-tmode="anticipate" title="Glide toward next word">Anticipate</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row"><span>Horizontal Pan</span></div>
+            <div class="drawer-btn-group" id="group-tracking-toggle">
+              <button type="button" class="drawer-btn is-active" data-track="off" title="Keep horizontally centered">Centered</button>
+              <button type="button" class="drawer-btn" data-track="on" title="Smooth horizontal glide">Glide</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer-accordion" data-scope="app wallpaper">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">3D Perspective &amp; Waves</span>
+          </span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Tilt X</span>
+              <span class="drawer-badge" id="badge-rotX">14°</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-rotX" min="-30" max="45" value="14" />
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Tilt Y</span>
+              <span class="drawer-badge" id="badge-rotY">-12°</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-rotY" min="-45" max="45" value="-12" />
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Vocal Zoom</span>
+              <span class="drawer-badge" id="badge-zoom">1.25x</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-zoom" min="1.0" max="1.6" step="0.05" value="1.25" />
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Wave Amplitude</span>
+              <span class="drawer-badge" id="badge-wave">1.15x</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-wave" min="0.2" max="2.5" step="0.05" value="1.15" />
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Depth-of-Field Blur</span>
+              <span class="drawer-badge" id="badge-dof-intensity">1.00x</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-dof-intensity" min="0" max="2" step="0.1" value="1" />
+          </div>
+          <div class="drawer-row">
+            <div class="drawer-label-row">
+              <span>Glow Intensity</span>
+              <span class="drawer-badge" id="badge-glow-intensity">1.00x</span>
+            </div>
+            <input type="range" class="drawer-slider" id="slider-glow-intensity" min="0.2" max="2.5" step="0.1" value="1" />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="drawer-tab-panel" data-tab-panel="studio">
+      <div class="drawer-card" data-scope="app wallpaper">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Capture &amp; Framing</span>
+          <span class="scope-tag scope-tag--stage">App &amp; Wallpaper</span>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Clean Feed (E)</span></div>
+          <div class="drawer-btn-group" id="group-clean-feed">
+            <button type="button" class="drawer-btn" data-cleanfeed="on">On</button>
+            <button type="button" class="drawer-btn is-active" data-cleanfeed="off">Off</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-label-row"><span>Aspect Frame</span></div>
+          <div class="drawer-btn-group" id="group-frame-ratio">
+            <button type="button" class="drawer-btn is-active" data-frame="off">Off</button>
+            <button type="button" class="drawer-btn" data-frame="9:16">9:16</button>
+            <button type="button" class="drawer-btn" data-frame="16:9">16:9</button>
+            <button type="button" class="drawer-btn" data-frame="1:1">1:1</button>
+          </div>
+        </div>
+        <div class="drawer-row" id="row-frame-guide">
+          <div class="drawer-label-row"><span>Frame Guides</span></div>
+          <div class="drawer-btn-group" id="group-frame-guide">
+            <button type="button" class="drawer-btn is-active" data-guide="on">On</button>
+            <button type="button" class="drawer-btn" data-guide="off">Off</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-card" data-scope="all">
+        <div class="drawer-card-header">
+          <span class="drawer-card-title">Preset Backup</span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </div>
+        <div class="drawer-row" id="row-preset-backup">
+          <div class="drawer-btn-group">
+            <button type="button" class="drawer-btn" id="btn-copy-preset" title="Copy visual, layout, theme, and shortcut settings as JSON">Copy Preset</button>
+            <button type="button" class="drawer-btn" id="btn-import-preset" title="Paste a preset JSON to apply settings">Import Preset</button>
+          </div>
+          <div class="preset-import-panel" id="preset-import-panel" style="display:none;">
+            <textarea class="drawer-input preset-json-textarea" id="input-preset-json" rows="4" spellcheck="false" placeholder="Paste preset JSON here..."></textarea>
+            <div class="drawer-btn-group">
+              <button type="button" class="drawer-btn drawer-btn-primary" id="btn-apply-preset-json">Apply</button>
+              <button type="button" class="drawer-btn" id="btn-cancel-preset-json">Cancel</button>
+            </div>
+          </div>
+          <div class="drawer-hint preset-feedback" id="preset-feedback" aria-live="polite" style="display:none;"></div>
+        </div>
+      </div>
+
+      <details class="drawer-accordion" data-scope="all">
+        <summary class="drawer-accordion-summary">
+          <span class="drawer-accordion-summary-left">
+            <span class="drawer-accordion-chevron">▸</span>
+            <span class="drawer-card-title">Shortcuts</span>
+          </span>
+          <span class="scope-tag scope-tag--shared">Shared</span>
+        </summary>
+        <div class="drawer-accordion-body">
+          <div class="drawer-keybinds-list" id="drawer-keybinds-list">
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Toggle Settings</span><button type="button" class="keybind-btn" data-action="toggleSettings">S</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Toggle Clock</span><button type="button" class="keybind-btn" data-action="toggleClock">C</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Play / Pause</span><button type="button" class="keybind-btn" data-action="playPause">Space</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Next Track</span><button type="button" class="keybind-btn" data-action="nextTrack">→</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Previous Track</span><button type="button" class="keybind-btn" data-action="prevTrack">←</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Cycle Theme</span><button type="button" class="keybind-btn" data-action="cycleTheme">T</button></div>
+            <div class="drawer-keybind-row"><span class="drawer-keybind-action">Reset Layout</span><button type="button" class="keybind-btn" data-action="resetPositions">R</button></div>
+          </div>
+        </div>
+      </details>
+
+      <div style="display:flex;gap:8px;margin-top:2px;">
+        <button type="button" class="drawer-btn" id="btn-reset-keybinds" style="flex:1;">Reset Shortcuts</button>
+        <button type="button" class="drawer-btn" id="btn-reset-all-settings" style="flex:1;" title="Reset all visual, visibility &amp; layout defaults">Reset All</button>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button type="button" class="drawer-btn" id="btn-reset-positions" style="flex:1;">Reset Layout</button>
+      <button type="button" class="drawer-btn drawer-btn-primary" id="btn-done" style="flex:1;">Done</button>
+    </div>
+  </div>
+</div>
