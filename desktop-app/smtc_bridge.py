@@ -53,7 +53,7 @@ except Exception:
 _WIN32_EPOCH = datetime(1601, 1, 1, tzinfo=timezone.utc)
 _MAX_ARTWORK_BYTES = 10 * 1024 * 1024
 _ARTWORK_CACHE_LIMIT = 32
-_USER_AGENT = "IDE-Lyrics-Studio/1.0.0"
+_USER_AGENT = "IDE-Lyrics-Studio/1.1.0"
 _VALID_MEDIA_COMMANDS = ("play_pause", "next", "previous")
 
 _KNOWN_APP_NAMES: tuple[tuple[str, str], ...] = (

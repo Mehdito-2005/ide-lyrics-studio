@@ -465,40 +465,40 @@ check("Cross-platform macOS/Linux media parsers, xrandr monitors & autostart tem
 def test_version_and_updates():
     import app
 
-    assert app.APP_VERSION == "1.0.0", f"Expected APP_VERSION='1.0.0', got {app.APP_VERSION!r}"
+    assert app.APP_VERSION == "1.1.0", f"Expected APP_VERSION='1.1.0', got {app.APP_VERSION!r}"
     assert app.GITHUB_REPO == "Mehdito-2005/ide-lyrics-studio", f"Unexpected GITHUB_REPO: {app.GITHUB_REPO!r}"
 
     ver_txt = (app_dir / "version_info.txt").read_text(encoding="utf-8")
-    assert 'StringStruct("FileVersion", "1.0.0")' in ver_txt
-    assert 'StringStruct("ProductVersion", "1.0.0")' in ver_txt
-    assert "filevers=(1, 0, 0, 0)" in ver_txt
-    assert "prodvers=(1, 0, 0, 0)" in ver_txt
+    assert 'StringStruct("FileVersion", "1.1.0")' in ver_txt
+    assert 'StringStruct("ProductVersion", "1.1.0")' in ver_txt
+    assert "filevers=(1, 1, 0, 0)" in ver_txt
+    assert "prodvers=(1, 1, 0, 0)" in ver_txt
     iss_txt = (app_dir / "installer.iss").read_text(encoding="utf-8")
-    assert '#define MyAppVersion "1.0.0"' in iss_txt
+    assert '#define MyAppVersion "1.1.0"' in iss_txt
     brew_txt = (app_dir / "homebrew" / "ide-lyrics-studio.rb").read_text(encoding="utf-8")
-    assert 'version "1.0.0"' in brew_txt
+    assert 'version "1.1.0"' in brew_txt
 
-    assert app.is_newer_version("1.0.1", "1.0.0") is True
-    assert app.is_newer_version("v1.0.1", "1.0.0") is True
-    assert app.is_newer_version("v1.1", "1.0.9") is True
-    assert app.is_newer_version("1.10.0", "1.0.0") is True
-    assert app.is_newer_version("1.0.0.1", "1.0.0") is True
-    assert app.is_newer_version("1.0.0", "1.0.0-beta.1") is True
-    assert app.is_newer_version("1.0.0-beta.2", "1.0.0-beta.1") is True
-    assert app.is_newer_version("1.0.0", "1.0.0") is False
-    assert app.is_newer_version("v1.0.0", "1.0.0") is False
-    assert app.is_newer_version("0.9.3", "1.0.0") is False
-    assert app.is_newer_version("1.0.0-beta.1", "1.0.0") is False
-    assert app.is_newer_version("", "1.0.0") is False
-    assert app.is_newer_version("1.0.1", "") is False
-    assert app.is_newer_version("not-a-version", "1.0.0") is False
-    assert app.is_newer_version("1..2", "1.0.0") is False
+    assert app.is_newer_version("1.1.1", "1.1.0") is True
+    assert app.is_newer_version("v1.1.1", "1.1.0") is True
+    assert app.is_newer_version("v1.2", "1.1.9") is True
+    assert app.is_newer_version("1.10.0", "1.1.0") is True
+    assert app.is_newer_version("1.1.0.1", "1.1.0") is True
+    assert app.is_newer_version("1.1.0", "1.1.0-beta.1") is True
+    assert app.is_newer_version("1.1.0-beta.2", "1.1.0-beta.1") is True
+    assert app.is_newer_version("1.1.0", "1.1.0") is False
+    assert app.is_newer_version("v1.1.0", "1.1.0") is False
+    assert app.is_newer_version("1.0.0", "1.1.0") is False
+    assert app.is_newer_version("1.1.0-beta.1", "1.1.0") is False
+    assert app.is_newer_version("", "1.1.0") is False
+    assert app.is_newer_version("1.1.1", "") is False
+    assert app.is_newer_version("not-a-version", "1.1.0") is False
+    assert app.is_newer_version("1..2", "1.1.0") is False
 
     with tempfile.TemporaryDirectory() as tmpdir:
         cfg_path = Path(tmpdir) / "config.json"
         ctrl = app.DesktopAppController(initial_mode="app", config_path=cfg_path)
         api = app.DesktopApi(ctrl)
-        assert api.get_version() == "1.0.0"
+        assert api.get_version() == "1.1.0"
 
         orig_query = app._query_latest_release
         try:
@@ -509,9 +509,9 @@ def test_version_and_updates():
                 return {
                     "ok": True,
                     "current": current_version,
-                    "latest": "v1.0.1",
+                    "latest": "v1.1.1",
                     "update_available": True,
-                    "url": f"https://github.com/{repo}/releases/tag/v1.0.1",
+                    "url": f"https://github.com/{repo}/releases/tag/v1.1.1",
                 }
 
             app._query_latest_release = _mock_newer
@@ -528,12 +528,12 @@ def test_version_and_updates():
                 if not ctrl._checking_updates:
                     break
                 threading.Event().wait(0.05)
-            assert "1.0.1" in ctrl._update_label, f"Unexpected tray update label: {ctrl._update_label!r}"
+            assert "1.1.1" in ctrl._update_label, f"Unexpected tray update label: {ctrl._update_label!r}"
         finally:
             app._query_latest_release = orig_query
 
 
-check("Version 1.0.0 metadata, semver comparison & background update checker", test_version_and_updates)
+check("Version 1.1.0 metadata, semver comparison & background update checker", test_version_and_updates)
 
 
 def test_pystray_menu_validation():
@@ -594,7 +594,7 @@ def test_setup_wizard_and_integrations():
         api = app.DesktopApi(ctrl)
         assert api.is_wizard_needed() is True
         state = api.get_setup_state()
-        assert state["version"] == "1.0.0" and "integrations" in state
+        assert state["version"] == "1.1.0" and "integrations" in state
         api.mark_wizard_completed()
         assert app.is_wizard_completed(cfg_path) is True
         assert api.is_wizard_needed() is False
