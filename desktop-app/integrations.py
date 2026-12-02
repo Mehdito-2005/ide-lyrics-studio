@@ -37,7 +37,7 @@ CIDER_REQUIRED_FILES: tuple[str, ...] = ("index.js", "plugin.json")
 SPICETIFY_EXT_FILE = "ideLyrics.js"
 
 _HTTP_TIMEOUT = 12.0
-_USER_AGENT = "IDE-Lyrics-Studio/1.1.0"
+_USER_AGENT = "IDE-Lyrics-Studio/1.1.1"
 _SUBPROCESS_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if _IS_WINDOWS else 0
 
 
