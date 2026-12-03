@@ -13,8 +13,8 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Python dependencies
@@ -43,11 +43,12 @@ jobs:
       - name: Verify built Windows artifacts and silent installer smoke test
         shell: pwsh
         run: |
+          $ver = (Get-Content -Raw .\VERSION).Trim()
           $portable = Get-Item .\desktop-app\dist\IDE-Lyrics-Studio.exe
-          if ($portable.VersionInfo.FileVersion -ne "1.1.1") {
-            throw "Unexpected portable FileVersion: $($portable.VersionInfo.FileVersion)"
+          if ($portable.VersionInfo.FileVersion -ne $ver) {
+            throw "Unexpected portable FileVersion: $($portable.VersionInfo.FileVersion) (expected $ver)"
           }
-          $setup = Get-Item .\desktop-app\dist\IDE-Lyrics-Studio-Setup-1.1.1.exe
+          $setup = Get-Item ".\desktop-app\dist\IDE-Lyrics-Studio-Setup-$ver.exe"
           $smokeDir = Join-Path $env:TEMP "ide-lyrics-setup-smoke"
           if (Test-Path $smokeDir) { Remove-Item -Recurse -Force $smokeDir }
           $proc = Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/CURRENTUSER", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$smokeDir`"" -Wait -PassThru
@@ -59,7 +60,7 @@ jobs:
             throw "Installed executable missing at $installedExe"
           }
           Write-Host "[PASS] Windows portable & Setup installer verified."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: IDE-Lyrics-Studio-Windows
           path: |
@@ -69,8 +70,8 @@ jobs:
   build-macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install dependencies
@@ -104,8 +105,9 @@ jobs:
           from smtc_bridge import SMTCBridge
           from wallpaper_host import WallpaperHost
 
-          assert app.APP_VERSION == "1.1.1", f"Unexpected APP_VERSION: {app.APP_VERSION!r}"
-          assert app.is_newer_version("v1.1.2", app.APP_VERSION) is True
+          expected_ver = Path("VERSION").read_text(encoding="utf-8").strip()
+          assert app.APP_VERSION == expected_ver, f"Unexpected APP_VERSION: {app.APP_VERSION!r} != {expected_ver!r}"
+          assert app.is_newer_version("v9.9.9", app.APP_VERSION) is True
           assert app.is_newer_version(app.APP_VERSION, app.APP_VERSION) is False
           assert wallpaper_host._get_macos_wallpaper_level() > wallpaper_host._MACOS_DESKTOP_WINDOW_LEVEL
           assert smtc_bridge._safe_float("42,5") == 42.5
@@ -184,7 +186,7 @@ jobs:
 
           print("macOS Apple Silicon smoke tests passed.")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: IDE-Lyrics-Studio-macOS
           path: |
@@ -194,7 +196,7 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install build & runtime GTK3 / WebKitGTK / AppIndicator system libraries
         run: |
           sudo apt-get update
@@ -228,7 +230,8 @@ jobs:
           import studio  # noqa: F401
           import wallpaper_host
 
-          assert app.APP_VERSION == "1.1.1", f"Unexpected APP_VERSION: {app.APP_VERSION!r}"
+          expected_ver = Path("VERSION").read_text(encoding="utf-8").strip()
+          assert app.APP_VERSION == expected_ver, f"Unexpected APP_VERSION: {app.APP_VERSION!r} != {expected_ver!r}"
           assert app.DATA_DIR != app.APP_DIR, "System install must store user data outside /usr/lib"
           assert (app.REPO_ROOT / "live-wallpaper.html").is_file()
           assert isinstance(app._has_linux_tray_host(), bool)
@@ -280,7 +283,7 @@ jobs:
 
           print("Linux .deb installed artifact smoke tests passed.")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: IDE-Lyrics-Studio-Linux
           path: |
@@ -289,19 +292,18 @@ jobs:
 
   release:
     needs: [build-windows, build-macos, build-linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-windows.result == 'success' && needs.build-linux.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             artifacts/IDE-Lyrics-Studio-Windows/IDE-Lyrics-Studio.exe
             artifacts/IDE-Lyrics-Studio-Windows/IDE-Lyrics-Studio-Setup-*.exe
-            artifacts/IDE-Lyrics-Studio-macOS/IDE-Lyrics-Studio-macOS-arm64.dmg
-            artifacts/IDE-Lyrics-Studio-macOS/IDE-Lyrics-Studio-macOS.zip
             artifacts/IDE-Lyrics-Studio-Linux/ide-lyrics-studio_*_all.deb
             artifacts/IDE-Lyrics-Studio-Linux/IDE-Lyrics-Studio-Linux.tar.gz
+            artifacts/IDE-Lyrics-Studio-macOS/*

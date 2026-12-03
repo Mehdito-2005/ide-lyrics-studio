@@ -42,9 +42,6 @@ def build_autostart_command() -> str:
         sibling_pythonw = exe_path.with_name("pythonw.exe")
         if sibling_pythonw.exists():
             return f'"{sibling_pythonw}" "{app_script}" --tray'
-        vbs_launcher = APP_DIR / "IDE-Lyrics-Tray.vbs"
-        if vbs_launcher.exists():
-            return f'wscript.exe //B "{vbs_launcher}"'
     return f'"{exe_path}" "{app_script}" --tray'
 
 

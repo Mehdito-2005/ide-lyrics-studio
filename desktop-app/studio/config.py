@@ -64,7 +64,12 @@ LINUX_AUTOSTART_DESKTOP = (
 )
 
 WINDOW_TITLE = "IDE Lyrics Studio"
-APP_VERSION = "1.1.1"
+_VERSION_FILE = REPO_ROOT / "VERSION"
+APP_VERSION = (
+    _VERSION_FILE.read_text(encoding="utf-8").strip()
+    if _VERSION_FILE.is_file()
+    else "1.1.1"
+)
 GITHUB_REPO = "Mehdito-2005/ide-lyrics-studio"
 
 VALID_MODES = ("app", "wallpaper", "overlay")

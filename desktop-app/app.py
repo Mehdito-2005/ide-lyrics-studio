@@ -235,7 +235,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         import webview
     except ImportError as exc:
-        print("ERROR: pywebview is not installed. Run desktop-app/setup.ps1 first.", file=sys.stderr)
+        print("ERROR: pywebview is not installed. Run: pip install -r desktop-app/requirements.txt", file=sys.stderr)
         print(f"Details: {exc}", file=sys.stderr)
         return 1
 

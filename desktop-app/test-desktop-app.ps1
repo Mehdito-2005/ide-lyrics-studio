@@ -66,7 +66,7 @@ foreach ($file in $PyFiles) {
 }
 
 # 3. PowerShell AST syntax check
-$PsFiles = @("setup.ps1", "launch.ps1", "build-exe.ps1", "test-desktop-app.ps1")
+$PsFiles = @("build-exe.ps1", "test-desktop-app.ps1")
 foreach ($file in $PsFiles) {
     $fullPath = Join-Path $ScriptDir $file
     if (-not (Test-Path $fullPath)) {
@@ -310,7 +310,7 @@ def test_autostart_roundtrip():
     import app
 
     cmd = app.build_autostart_command()
-    assert isinstance(cmd, str) and ("app.py" in cmd or "IDE-Lyrics-Tray.vbs" in cmd), f"Unexpected autostart cmd: {cmd!r}"
+    assert isinstance(cmd, str) and "app.py" in cmd, f"Unexpected autostart cmd: {cmd!r}"
 
     tmp_val = f"IDELyricsStudio_UnitTest_{uuid.uuid4().hex[:12]}"
     try:
@@ -475,8 +475,6 @@ def test_version_and_updates():
     assert "prodvers=(1, 1, 1, 0)" in ver_txt
     iss_txt = (app_dir / "installer.iss").read_text(encoding="utf-8")
     assert '#define MyAppVersion "1.1.1"' in iss_txt
-    brew_txt = (app_dir / "homebrew" / "ide-lyrics-studio.rb").read_text(encoding="utf-8")
-    assert 'version "1.1.1"' in brew_txt
 
     assert app.is_newer_version("1.1.2", "1.1.1") is True
     assert app.is_newer_version("v1.1.2", "1.1.1") is True
@@ -884,9 +882,6 @@ def test_macos_linux_runtime_and_packaging():
     build_linux = (app_dir / "build-linux.sh").read_text(encoding="utf-8")
     for token in ("WEBKIT_DISABLE_DMABUF_RENDERER", "GDK_BACKEND", "studio"):
         assert token in build_linux, f"Missing Linux build token: {token}"
-
-    flatpak_yml = (app_dir / "flatpak" / "com.idelyrics.studio.yml").read_text(encoding="utf-8")
-    assert "project.json" not in flatpak_yml and "LivelyProperties.json" not in flatpak_yml
 
 
 check("macOS & Linux parsers, single-instance wake-up & packaging invariants", test_macos_linux_runtime_and_packaging)

@@ -31,7 +31,6 @@ CIDER_PLUGIN_FILES: tuple[str, ...] = (
     "index.js",
     "styles.css",
     "plugin.json",
-    "plugin.config.ts",
 )
 CIDER_REQUIRED_FILES: tuple[str, ...] = ("index.js", "plugin.json")
 SPICETIFY_EXT_FILE = "ideLyrics.js"
